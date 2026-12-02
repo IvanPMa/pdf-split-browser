@@ -113,4 +113,23 @@ describe('Editor', () => {
       await screen.findByRole('dialog', { name: 'Vista previa del PDF final' }),
     ).toHaveTextContent('sample-paginas-1_3.pdf');
   });
+
+  it('removes selected pages before generating the preview', async () => {
+    renderEditor();
+
+    fireEvent.click(screen.getByTitle('Página 2'));
+    fireEvent.click(screen.getByTitle('Página 4'));
+    fireEvent.click(screen.getByRole('button', { name: 'Quitar' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Vista previa' }));
+
+    await waitFor(() => {
+      expect(buildPdfMock).toHaveBeenCalledWith(
+        new Uint8Array([1, 2, 3]),
+        [1, 3],
+      );
+    });
+    expect(
+      await screen.findByRole('dialog', { name: 'Vista previa del PDF final' }),
+    ).toHaveTextContent('sample-sin-2-paginas.pdf');
+  });
 });

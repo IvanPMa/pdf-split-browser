@@ -1,12 +1,10 @@
-import { useCallback, useRef, useState } from 'react';
+import { Suspense, lazy, useCallback, useRef, useState } from 'react';
 import type { PDFDocumentProxy } from 'pdfjs-dist';
 import type { LoadedDoc } from './types';
-import { clearThumbnailCache, openPdf } from './lib/pdfjs';
 import { classifyPdfError, type PdfError } from './lib/pdf';
 import { pdfErrorKey, type MessageKey } from './i18n/messages';
 import { useLanguage } from './i18n/useLanguage';
 import { Dropzone } from './components/Dropzone';
-import { Editor } from './components/Editor';
 import {
   AlertIcon,
   LayersIcon,
@@ -16,6 +14,12 @@ import {
   XIcon,
   ZapIcon,
 } from './components/icons';
+
+const Editor = lazy(() =>
+  import('./components/Editor').then((module) => ({
+    default: module.Editor,
+  })),
+);
 
 type LoadError =
   | { kind: 'not-pdf' }
@@ -48,6 +52,7 @@ export default function App() {
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const activePdfRef = useRef<PDFDocumentProxy | null>(null);
+  const clearThumbnailCacheRef = useRef<(() => void) | null>(null);
 
   const loadFile = useCallback(
     async (file: File) => {
@@ -81,7 +86,8 @@ export default function App() {
           return;
         }
 
-        const pdf = await openPdf(bytes);
+        const pdfjs = await import('./lib/pdfjs');
+        const pdf = await pdfjs.openPdf(bytes);
 
         if (pdf.numPages < 1) {
           void pdf.destroy();
@@ -91,7 +97,8 @@ export default function App() {
 
         const previousPdf = activePdfRef.current;
         activePdfRef.current = pdf;
-        clearThumbnailCache();
+        clearThumbnailCacheRef.current = pdfjs.clearThumbnailCache;
+        pdfjs.clearThumbnailCache();
 
         setDoc({
           id: `${Date.now()}-${Math.random().toString(36).slice(2, 9)}`,
@@ -117,7 +124,8 @@ export default function App() {
       void activePdfRef.current.destroy();
       activePdfRef.current = null;
     }
-    clearThumbnailCache();
+    clearThumbnailCacheRef.current?.();
+    clearThumbnailCacheRef.current = null;
     setDoc(null);
     setError(null);
   };
@@ -193,12 +201,16 @@ export default function App() {
         )}
 
         {doc ? (
-          <Editor
-            key={doc.id}
-            doc={doc}
-            onChangeFile={openFilePicker}
-            onClose={closeDocument}
-          />
+          <Suspense
+            fallback={<div role="status">{t('app.loadingEditor')}</div>}
+          >
+            <Editor
+              key={doc.id}
+              doc={doc}
+              onChangeFile={openFilePicker}
+              onClose={closeDocument}
+            />
+          </Suspense>
         ) : (
           <div className="landing">
             <section className="hero">

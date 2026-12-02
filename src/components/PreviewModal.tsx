@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import type { PDFDocumentProxy, RenderTask } from '../lib/pdfjs';
 import { openPdf } from '../lib/pdfjs';
 import { classifyPdfError, downloadPdf, type PdfError } from '../lib/pdf';
@@ -75,11 +76,24 @@ export function PreviewModal({ bytes, fileName, onClose }: PreviewModalProps) {
     };
   }, []);
 
-  // Bloquea el scroll, atrapa el foco y permite cerrar con Escape.
+  // Keep the application inaccessible while the dialog is mounted.
   useEffect(() => {
+    const appRoot = document.getElementById('root');
+    if (!appRoot) throw new Error('Application root #root was not found.');
+
+    const previousInert = appRoot.hasAttribute('inert');
     const previousOverflow = document.body.style.overflow;
+    appRoot.inert = true;
     document.body.style.overflow = 'hidden';
 
+    return () => {
+      appRoot.inert = previousInert;
+      document.body.style.overflow = previousOverflow;
+    };
+  }, []);
+
+  // Trap focus and handle preview keyboard controls.
+  useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Tab') {
         const modal = modalRef.current;
@@ -88,16 +102,27 @@ export function PreviewModal({ bytes, fileName, onClose }: PreviewModalProps) {
           modal.querySelectorAll<HTMLElement>(
             'button:not([disabled]), [href], input, select, textarea, [tabindex]:not([tabindex="-1"])',
           ),
-        ).filter((element) => element.offsetParent !== null);
+        ).filter(
+          (element) =>
+            !element.hidden && !element.closest('[hidden], [inert]'),
+        );
 
         if (focusables.length === 0) return;
         const first = focusables[0];
         const last = focusables[focusables.length - 1];
 
-        if (event.shiftKey && document.activeElement === first) {
+        if (
+          event.shiftKey &&
+          (document.activeElement === first ||
+            !modal.contains(document.activeElement))
+        ) {
           event.preventDefault();
           last.focus();
-        } else if (!event.shiftKey && document.activeElement === last) {
+        } else if (
+          !event.shiftKey &&
+          (document.activeElement === last ||
+            !modal.contains(document.activeElement))
+        ) {
           event.preventDefault();
           first.focus();
         }
@@ -119,7 +144,6 @@ export function PreviewModal({ bytes, fileName, onClose }: PreviewModalProps) {
 
     window.addEventListener('keydown', onKeyDown);
     return () => {
-      document.body.style.overflow = previousOverflow;
       window.removeEventListener('keydown', onKeyDown);
     };
   }, [onClose, pdf]);
@@ -204,7 +228,10 @@ export function PreviewModal({ bytes, fileName, onClose }: PreviewModalProps) {
   const canGoNext = pdf !== null && pageNumber < pdf.numPages;
   const hasError = loadError !== null;
 
-  return (
+  const modalRoot = document.getElementById('modal-root');
+  if (!modalRoot) throw new Error('Preview modal host #modal-root was not found.');
+
+  return createPortal(
     <div
       className="modal-backdrop"
       onMouseDown={(event) => {
@@ -313,6 +340,7 @@ export function PreviewModal({ bytes, fileName, onClose }: PreviewModalProps) {
           </button>
         </footer>
       </div>
-    </div>
+    </div>,
+    modalRoot,
   );
 }

@@ -25,6 +25,7 @@ export function Dropzone({ onFile, loading }: DropzoneProps) {
       role="button"
       tabIndex={loading ? -1 : 0}
       aria-label={t('dropzone.addLabel')}
+      aria-disabled={loading}
       aria-busy={loading}
       onClick={openPicker}
       onKeyDown={(event) => {
@@ -35,12 +36,17 @@ export function Dropzone({ onFile, loading }: DropzoneProps) {
       }}
       onDragEnter={(event) => {
         event.preventDefault();
+        if (loading) {
+          dragDepth.current = 0;
+          setDragging(false);
+          return;
+        }
         dragDepth.current += 1;
         setDragging(true);
       }}
       onDragOver={(event) => {
         event.preventDefault();
-        event.dataTransfer.dropEffect = 'copy';
+        event.dataTransfer.dropEffect = loading ? 'none' : 'copy';
       }}
       onDragLeave={() => {
         dragDepth.current = Math.max(0, dragDepth.current - 1);
@@ -50,6 +56,7 @@ export function Dropzone({ onFile, loading }: DropzoneProps) {
         event.preventDefault();
         dragDepth.current = 0;
         setDragging(false);
+        if (loading) return;
         const file = event.dataTransfer.files?.[0];
         if (file) onFile(file);
       }}
@@ -59,6 +66,7 @@ export function Dropzone({ onFile, loading }: DropzoneProps) {
         type="file"
         accept="application/pdf,.pdf"
         hidden
+        onClick={(event) => event.stopPropagation()}
         onChange={(event) => {
           const file = event.target.files?.[0];
           event.target.value = '';

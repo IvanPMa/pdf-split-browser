@@ -25,7 +25,7 @@ documents the current state as an SDD baseline. The motivation is described in
 
 - Change the code, visual design, or application behavior.
 - Add features such as a PWA, page reordering, IndexedDB persistence, or
-  internationalization.
+  support for additional languages beyond Spanish and English.
 - Create an automated test suite; verification for this change is documentary
   and manual.
 - Document internal details that may change without affecting the observable

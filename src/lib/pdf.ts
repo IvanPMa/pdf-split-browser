@@ -1,4 +1,3 @@
-import { PDFDocument } from 'pdf-lib';
 import type { Lang } from '../i18n/types';
 
 /**
@@ -14,6 +13,7 @@ export async function buildPdf(
     throw new Error('No hay páginas que guardar.');
   }
 
+  const { PDFDocument } = await import('pdf-lib');
   const source = await PDFDocument.load(sourceBytes);
   const output = await PDFDocument.create();
   const copiedPages = await output.copyPages(

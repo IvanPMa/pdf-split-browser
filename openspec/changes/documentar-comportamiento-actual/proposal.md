@@ -12,7 +12,7 @@ can be planned.
 
 - Document the original requirements as specifications: React with TypeScript,
   100% local processing, PDF loading, page counting, extraction, removal,
-  preview, a Spanish-language interface, and free static deployment.
+  preview, a bilingual Spanish/English interface, and free static deployment.
 - Describe the behavior already implemented: validation, accepted page
   selection formats, the semantics of each mode, file names, empty states,
   errors, and preview navigation.
@@ -40,8 +40,8 @@ can be planned.
   persistence, or network requests for documents.
 - `static-hosting`: a free public static application with no backend, database,
   or server functions, deployable to Netlify.
-- `interface-guidelines`: a Spanish-language, responsive, keyboard-accessible
-  interface with clearly announced states and messages.
+- `interface-guidelines`: a bilingual Spanish/English, responsive,
+  keyboard-accessible interface with clearly announced states and messages.
 
 ### Modified Capabilities
 

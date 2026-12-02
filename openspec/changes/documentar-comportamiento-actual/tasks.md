@@ -63,8 +63,9 @@
 - [ ] 4.3 Run an accessibility audit against the production build and confirm
   there are no contrast, focus, or semantics issues on the landing page, in the
   editor, or in the preview
-- [ ] 4.4 Confirm that all visible text and error messages, new or existing,
-  are in Spanish and that `index.html` declares `lang="es"`
+- [ ] 4.4 Confirm that all visible text and error messages match the active
+  language; verify Spanish by default (`lang=es`) and English via `?lang=en`,
+  including updates to document metadata
 
 ## 5. SDD method documentation
 

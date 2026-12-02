@@ -12,11 +12,12 @@ const es = {
     'Divide, extrae o quita páginas de un PDF directamente en tu navegador. Sin subidas, sin servidores y sin guardar tus documentos.',
   'app.privacyPill': '100 % local · nada sale de tu navegador',
   'app.closeAlert': 'Cerrar aviso',
+  'app.loadingEditor': 'Preparando el editor…',
   'app.heroBadge': 'Sin subidas · sin cuentas · sin límites',
   'app.heroTitleLead': 'Divide tus PDF.',
-  'app.heroTitleAccent': 'Sin subirlos a nadie.',
+  'app.heroTitleAccent': 'Sin subirlos a ningún servidor.',
   'app.heroText':
-    'Añade un documento, elige las páginas que quieres conservar o eliminar y descarga el resultado. Todo ocurre en tu equipo: el archivo nunca viaja a un servidor.',
+    'Añade un documento, elige las páginas que quieres conservar o eliminar y descarga el resultado. Todo ocurre en tu equipo para proteger tu información: el archivo nunca se envía a un servidor.',
   'app.featurePrivacyTitle': 'Privado por diseño',
   'app.featurePrivacyText':
     'Sin servidores ni subidas. Tus documentos no salen de tu navegador en ningún momento.',
@@ -126,11 +127,12 @@ const en: Record<MessageKey, string> = {
     'Split, extract, or remove pages from a PDF right in your browser. No uploads, no servers, and no documents stored.',
   'app.privacyPill': '100% local · nothing leaves your browser',
   'app.closeAlert': 'Dismiss alert',
+  'app.loadingEditor': 'Preparing the editor…',
   'app.heroBadge': 'No uploads · no accounts · no limits',
   'app.heroTitleLead': 'Split your PDFs.',
-  'app.heroTitleAccent': 'Without uploading them anywhere.',
+  'app.heroTitleAccent': 'Without uploading them to any server.',
   'app.heroText':
-    'Add a document, choose the pages you want to keep or remove, and download the result. Everything happens on your device: the file never travels to a server.',
+    'Add a document, choose the pages you want to keep or remove, and download the result. Everything happens on your device to protect your information: the file is never sent to a server.',
   'app.featurePrivacyTitle': 'Private by design',
   'app.featurePrivacyText':
     'No servers or uploads. Your documents never leave your browser.',
