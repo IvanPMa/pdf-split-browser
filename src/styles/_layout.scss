@@ -1,0 +1,151 @@
+@use "sass:map";
+@use "tokens" as *;
+@use "mixins" as *;
+
+// ---------- Header ----------
+
+.topbar {
+  width: 100%;
+  max-width: 1160px;
+  margin: 0 auto;
+  padding: 22px 28px 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+}
+
+.brand-mark {
+  width: 38px;
+  height: 38px;
+  flex: none;
+  @include centered-grid;
+  border-radius: 12px;
+  color: #fff;
+  background: linear-gradient(140deg, #6366f1 0%, #4f46e5 55%, #4338ca 100%);
+  box-shadow:
+    0 8px 18px -8px rgba(79, 70, 229, 0.75),
+    inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+
+.brand-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  white-space: nowrap;
+}
+
+.brand-tag {
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent-ink);
+  background: var(--accent-soft);
+  border: 1px solid #e0e7ff;
+  border-radius: $radius-pill;
+  padding: 3px 7px;
+}
+
+.privacy-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: #475467;
+  background: rgba(255, 255, 255, 0.78);
+  border: 1px solid rgba(228, 231, 236, 0.9);
+  border-radius: $radius-pill;
+  padding: 7px 13px;
+  box-shadow: var(--shadow-xs);
+  backdrop-filter: blur(8px);
+}
+
+.privacy-pill svg {
+  color: var(--success);
+  flex: none;
+}
+
+// ---------- Shell ----------
+
+.main {
+  width: 100%;
+  max-width: 1160px;
+  margin: 0 auto;
+  padding: 8px 28px 52px;
+  flex: 1;
+}
+
+.main--editor {
+  padding-top: 14px;
+}
+
+.footer {
+  width: 100%;
+  max-width: 1160px;
+  margin: 0 auto;
+  padding: 0 28px 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: var(--muted);
+  text-align: center;
+}
+
+.footer svg {
+  flex: none;
+}
+
+// ---------- Alerts ----------
+
+.alert {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 16px;
+  padding: 11px 13px;
+  border: 1px solid #fecdca;
+  border-radius: 12px;
+  background: var(--danger-soft);
+  color: #b42318;
+  font-size: 13.5px;
+  line-height: 1.45;
+  animation: fade-up 0.25s ease-out;
+}
+
+.alert > svg {
+  flex: none;
+}
+
+.alert > span {
+  flex: 1;
+}
+
+.alert .icon-button {
+  color: inherit;
+  flex: none;
+}
+
+.top-progress {
+  position: fixed;
+  inset: 0 0 auto;
+  height: 3px;
+  z-index: map.get($z-index, progress);
+  background: linear-gradient(90deg, #818cf8, #4f46e5, #0ea5e9, #4f46e5);
+  background-size: 200% 100%;
+  animation: progress 1.2s linear infinite;
+}

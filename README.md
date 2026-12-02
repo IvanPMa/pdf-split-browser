@@ -113,6 +113,20 @@ src/
     pageSpec.ts           parsing and formatting for "1, 3, 5-8"
     pdf.ts                PDF building, download, and errors
     pdfjs.ts              PDF.js, thumbnails, and rendering
+  styles/
+    main.scss             stylesheet entry point
+    _tokens.scss          design tokens and CSS custom properties
+    _mixins.scss          breakpoints, focus ring, truncation helpers
+    _base.scss            reset, typography, and app shell
+    _layout.scss          header, privacy pill, footer, and alerts
+    _landing.scss         hero, dropzone, and feature cards
+    _editor.scss          file bar and workspace panels
+    _selection.scss       page field, mode switch, and page grid
+    _result.scss          result panel, stats, and notices
+    _buttons.scss         buttons, icon buttons, and spinners
+    _modal.scss           final PDF preview dialog
+    _animations.scss      keyframes
+    _responsive.scss      breakpoint overrides
   types.ts
 ```
 
@@ -126,6 +140,9 @@ src/
   memory.
 - The final PDF is built when you preview or download it and is reused while the
   selection does not change.
+- Styles use SCSS with one entry point, partials by responsibility, CSS custom
+  properties for runtime tokens, and Sass variables/mixins for breakpoints and
+  repeated helpers. No `@import` or deep selector nesting is used.
 
 ## Limitations
 

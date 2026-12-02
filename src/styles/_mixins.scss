@@ -1,0 +1,30 @@
+@use "sass:map";
+@use "tokens" as *;
+
+// Mobile-first is not how this redesign was authored; every media query is a
+// max-width override. The mixin keeps those breakpoints in one place.
+@mixin below($breakpoint) {
+  @if not map.has-key($breakpoints, $breakpoint) {
+    @error "Unknown breakpoint `#{$breakpoint}`. Use one of: #{map.keys($breakpoints)}.";
+  }
+
+  @media (max-width: map.get($breakpoints, $breakpoint)) {
+    @content;
+  }
+}
+
+@mixin focus-ring($width: 2px, $offset: 2px, $color: var(--accent)) {
+  outline: $width solid $color;
+  outline-offset: $offset;
+}
+
+@mixin truncate {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@mixin centered-grid {
+  display: grid;
+  place-items: center;
+}

@@ -1,0 +1,55 @@
+@use "tokens" as *;
+@use "mixins" as *;
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: $font-sans;
+  color: var(--ink);
+  background-color: var(--bg);
+  background-image: radial-gradient(
+      1100px 560px at 18% -12%,
+      #e9edff 0%,
+      rgba(233, 237, 255, 0) 58%
+    ),
+    radial-gradient(
+      900px 520px at 100% -4%,
+      #e8f6ff 0%,
+      rgba(232, 246, 255, 0) 55%
+    );
+  background-repeat: no-repeat;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+img {
+  max-width: 100%;
+}
+
+:focus-visible {
+  @include focus-ring;
+}
+
+.app {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
