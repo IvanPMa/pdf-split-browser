@@ -2,135 +2,144 @@
 
 ## Purpose
 
-Convierte la selección de páginas en un PDF final coherente, con la semántica
-correcta para extraer o quitar, conservando el contenido original y ofreciendo
-una descarga local con un nombre descriptivo.
+Convert the page selection into a consistent final PDF, with the correct
+semantics for extracting or removing pages, preserving the original pages, and
+providing a local download with a descriptive file name.
 
 ## ADDED Requirements
 
-### Requirement: Modo Extraer
+### Requirement: Extract Mode
 
-En modo Extraer, el sistema SHALL conservar únicamente las páginas marcadas y
-SHALL excluir el resto del PDF final.
+In Extract mode, the system SHALL keep only the selected pages and SHALL
+exclude all other pages from the final PDF.
 
-#### Scenario: Extraer tres páginas
+#### Scenario: Extract three pages
 
-- **WHEN** la persona usuaria marca las páginas 1, 3 y 5 de un PDF de diez páginas y el modo es Extraer
-- **THEN** el PDF final contiene exactamente las páginas 1, 3 y 5, en ese orden
+- **WHEN** the user selects pages 1, 3, and 5 in a ten-page PDF while in
+  Extract mode
+- **THEN** the final PDF contains exactly pages 1, 3, and 5, in that order
 
-#### Scenario: Extraer sin páginas marcadas
+#### Scenario: Extract with no pages selected
 
-- **WHEN** el modo es Extraer y no hay ninguna página marcada
-- **THEN** el sistema muestra que aún no hay páginas elegidas y deshabilita la descarga y la vista previa
+- **WHEN** the system is in Extract mode and no pages are selected
+- **THEN** the system indicates that no pages have been chosen yet and disables
+  download and preview
 
-### Requirement: Modo Quitar
+### Requirement: Remove Mode
 
-En modo Quitar, el sistema SHALL eliminar las páginas marcadas y SHALL conservar
-el resto en su orden original.
+In Remove mode, the system SHALL remove the selected pages and SHALL keep the
+remaining pages in their original order.
 
-#### Scenario: Quitar tres páginas
+#### Scenario: Remove three pages
 
-- **WHEN** la persona usuaria marca las páginas 2, 4 y 5 de un PDF de diez páginas y el modo es Quitar
-- **THEN** el PDF final contiene las páginas 1, 3, 6, 7, 8, 9 y 10, en ese orden
+- **WHEN** the user selects pages 2, 4, and 5 in a ten-page PDF while in
+  Remove mode
+- **THEN** the final PDF contains pages 1, 3, 6, 7, 8, 9, and 10, in that order
 
-#### Scenario: Quitar sin páginas marcadas
+#### Scenario: Remove with no pages selected
 
-- **WHEN** el modo es Quitar y no hay ninguna página marcada
-- **THEN** el sistema avisa de que el resultado será idéntico al original y permite descargarlo
+- **WHEN** the system is in Remove mode and no pages are selected
+- **THEN** the system warns that the result will be identical to the original
+  and allows it to be downloaded
 
-#### Scenario: Quitar todas las páginas
+#### Scenario: Remove all pages
 
-- **WHEN** el modo es Quitar y están marcadas todas las páginas
-- **THEN** el sistema muestra que el PDF quedaría vacío y deshabilita la descarga y la vista previa
+- **WHEN** the system is in Remove mode and all pages are selected
+- **THEN** the system indicates that the PDF would be empty and disables
+  download and preview
 
-### Requirement: Orden y contenido de las páginas
+### Requirement: Page Order and Content
 
-El sistema SHALL mantener las páginas en su orden original y SHALL copiar su
-contenido sin recomprimirlo, sin reordenar, rotar ni modificar su calidad.
+The system SHALL preserve the pages' original order and SHALL copy their
+content without recompressing, reordering, rotating, or changing their quality.
 
-#### Scenario: Selección desordenada
+#### Scenario: Unordered selection
 
-- **WHEN** la persona usuaria escribe `7, 1, 5` en modo Extraer
-- **THEN** el PDF final presenta las páginas en el orden 1, 5 y 7
+- **WHEN** the user enters `7, 1, 5` in Extract mode
+- **THEN** the final PDF presents pages 1, 5, and 7, in that order
 
-#### Scenario: Contenido conservado
+#### Scenario: Preserve content
 
-- **WHEN** se extrae una página con texto e imágenes
-- **THEN** esa página conserva el mismo texto, imágenes y orientación que en el documento original
+- **WHEN** a page containing text and images is extracted
+- **THEN** the page retains the same text, images, and orientation as in the
+  original document
 
-### Requirement: Generación bajo demanda
+### Requirement: Generate on Demand
 
-El sistema SHALL construir el PDF final solo cuando la persona usuaria solicita
-una vista previa o una descarga, y SHALL reutilizar el resultado mientras la
-selección y el modo no cambien.
+The system SHALL build the final PDF only when the user requests a preview or
+download, and SHALL reuse the result while the selection and mode remain
+unchanged.
 
-#### Scenario: Primera vista previa
+#### Scenario: First preview
 
-- **WHEN** la persona usuaria pulsa «Vista previa» con una selección válida
-- **THEN** el sistema genera el PDF final y lo abre en el visor
+- **WHEN** the user selects “Preview” with a valid selection
+- **THEN** the system generates the final PDF and opens it in the viewer
 
-#### Scenario: Cambio de selección
+#### Scenario: Selection changes
 
-- **WHEN** la persona usuaria cambia la selección después de haber generado un resultado
-- **THEN** la siguiente vista previa o descarga refleja la nueva selección
+- **WHEN** the user changes the selection after a result has been generated
+- **THEN** the next preview or download reflects the new selection
 
-### Requirement: Nombre del archivo de salida
+### Requirement: Output File Name
 
-El sistema SHALL construir el nombre de descarga a partir del nombre original y
-del tipo de operación, y SHALL usar una etiqueta compacta de páginas cuando sea
-corta.
+The system SHALL build the download name from the original file name and
+operation type, and SHALL use a compact page label when it is short.
 
-#### Scenario: Extracción con etiqueta corta
+#### Scenario: Extraction with a short label
 
-- **WHEN** se extraen las páginas 1, 5 y 7 de `demo-10-paginas.pdf`
-- **THEN** el archivo se llama `demo-10-paginas-paginas-1_5_7.pdf`
+- **WHEN** pages 1, 5, and 7 are extracted from `demo-10-paginas.pdf`
+- **THEN** the file is named `demo-10-paginas-paginas-1_5_7.pdf`
 
-#### Scenario: Eliminación de páginas
+#### Scenario: Remove pages
 
-- **WHEN** se quitan tres páginas de `demo-10-paginas.pdf`
-- **THEN** el archivo se llama `demo-10-paginas-sin-3-paginas.pdf`
+- **WHEN** three pages are removed from `demo-10-paginas.pdf`
+- **THEN** the file is named `demo-10-paginas-sin-3-paginas.pdf`
 
-#### Scenario: Etiqueta demasiado larga
+#### Scenario: Label is too long
 
-- **WHEN** la etiqueta compacta de las páginas extraídas supera los 48 caracteres
-- **THEN** el archivo se llama `<nombre>-extraido.pdf`
+- **WHEN** the compact label for extracted pages exceeds 48 characters
+- **THEN** the file is named `<name>-extracted.pdf`
 
-#### Scenario: Nombre original vacío
+#### Scenario: Empty original name
 
-- **WHEN** el archivo original no aporta un nombre utilizable
-- **THEN** el sistema usa `documento` como base del nombre de salida
+- **WHEN** the original file does not provide a usable name
+- **THEN** the system uses `document` as the base name for the output file
 
-### Requirement: Descarga local del resultado
+### Requirement: Local Result Download
 
-El sistema SHALL descargar el PDF final como archivo en el dispositivo de la
-persona usuaria y SHALL notificar visualmente mientras lo genera.
+The system SHALL download the final PDF to the user's device and SHALL provide
+a visual indication while it is being generated.
 
-#### Scenario: Descarga correcta
+#### Scenario: Successful download
 
-- **WHEN** la persona usuaria pulsa «Descargar PDF» con un resultado válido
-- **THEN** el navegador guarda el archivo con el nombre calculado sin enviarlo a ningún servidor
+- **WHEN** the user selects “Download PDF” with a valid result
+- **THEN** the browser saves the file with the calculated name without sending
+  it to any server
 
-#### Scenario: Generación en curso
+#### Scenario: Generation in progress
 
-- **WHEN** el PDF final se está construyendo
-- **THEN** el botón muestra «Generando…» y no se pueden lanzar acciones duplicadas
+- **WHEN** the final PDF is being built
+- **THEN** the button displays “Generating…” and duplicate actions cannot be
+  started
 
-### Requirement: Errores al generar o descargar
+### Requirement: Generation or Download Errors
 
-El sistema SHALL informar en español si el PDF final no se puede generar o
-descargar, y SHALL dejar la interfaz lista para reintentar.
+The system SHALL inform the user in the active language if the final PDF cannot
+be generated or downloaded, and SHALL leave the interface ready to retry.
 
-#### Scenario: Fallo de generación
+#### Scenario: Generation failure
 
-- **WHEN** el documento no se puede procesar por tamaño, daño o cifrado
-- **THEN** el sistema muestra un mensaje descriptivo y vuelve a habilitar los botones
+- **WHEN** the document cannot be processed because of its size, damage, or
+  encryption
+- **THEN** the system displays a descriptive message and re-enables the buttons
 
-### Requirement: Resumen numérico del resultado
+### Requirement: Numeric Result Summary
 
-El sistema SHALL mostrar cuántas páginas están marcadas, cuántas se conservan o
-se quitan según el modo y cuántas formarán el PDF final.
+The system SHALL display how many pages are selected, how many are kept or
+removed depending on the mode, and how many pages will be in the final PDF.
 
-#### Scenario: Resumen en modo Quitar
+#### Scenario: Summary in Remove mode
 
-- **WHEN** hay 10 páginas y 3 marcadas en modo Quitar
-- **THEN** el resumen indica 3 seleccionadas, 3 se quitan y 7 páginas en el PDF final
+- **WHEN** a ten-page document has three selected pages in Remove mode
+- **THEN** the summary reports 3 selected, 3 removed, and 7 pages in the final
+  PDF

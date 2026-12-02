@@ -2,91 +2,93 @@
 
 ## Purpose
 
-Define las condiciones para publicar la aplicación como sitio estático,
-gratuito y abierto a cualquier persona, sin backend ni costes por almacenar o
-transferir los PDFs.
+Define the conditions for publishing the application as a free static site
+available to everyone, without a backend or costs for storing or transferring
+PDFs.
 
 ## ADDED Requirements
 
-### Requirement: Aplicación estática
+### Requirement: Static Application
 
-El sistema SHALL compilarse en un conjunto de archivos estáticos que puedan
-servirse desde cualquier hosting sin ejecutar código de servidor.
+The system SHALL build into a set of static files that can be served by any
+hosting provider without running server-side code.
 
-#### Scenario: Compilación de producción
+#### Scenario: Production build
 
-- **WHEN** se ejecuta la compilación de producción
-- **THEN** se genera una carpeta publicable con HTML, CSS, JavaScript y el trabajador de PDF incluidos
+- **WHEN** the production build is run
+- **THEN** a publishable directory containing HTML, CSS, JavaScript, and the
+  included PDF worker is generated
 
-#### Scenario: Publicación en un hosting estático
+#### Scenario: Publish to static hosting
 
-- **WHEN** se sube la carpeta compilada a un hosting estático
-- **THEN** la aplicación funciona sin configurar una base de datos ni un servidor de aplicaciones
+- **WHEN** the build directory is uploaded to static hosting
+- **THEN** the application works without configuring a database or application
+  server
 
-### Requirement: Despliegue gratuito en Netlify
+### Requirement: Free Deployment on Netlify
 
-El sistema SHALL incluir la configuración necesaria para desplegarse en el plan
-gratuito de Netlify con el comando de compilación y la carpeta de publicación
-correctos.
+The system SHALL include the configuration needed to deploy on Netlify's free
+plan with the correct build command and publish directory.
 
-#### Scenario: Despliegue desde repositorio
+#### Scenario: Deployment from a repository
 
-- **WHEN** se conecta el repositorio a Netlify
-- **THEN** Netlify usa la configuración del proyecto, compila la aplicación y publica la carpeta de salida
+- **WHEN** the repository is connected to Netlify
+- **THEN** Netlify uses the project configuration, builds the application, and
+  publishes the output directory
 
-#### Scenario: Despliegue manual
+#### Scenario: Manual deployment
 
-- **WHEN** la persona responsable del proyecto arrastra la carpeta compilada a Netlify Drop
-- **THEN** la aplicación queda publicada y accesible por HTTPS
+- **WHEN** the project maintainer drags the build directory to Netlify Drop
+- **THEN** the application is published and accessible over HTTPS
 
-### Requirement: Sin servicios de servidor
+### Requirement: No Server Services
 
-El sistema SHALL NOT requerir funciones serverless, backend, base de datos,
-sistema de archivos remoto ni trabajos programados para funcionar.
+The system SHALL NOT require serverless functions, a backend, a database,
+remote file storage, or scheduled jobs to work.
 
-#### Scenario: Uso completo sin backend
+#### Scenario: Full use without a backend
 
-- **WHEN** una persona carga, divide, previsualiza y descarga un PDF
-- **THEN** ninguna de esas acciones invoca un servicio de servidor
+- **WHEN** a user uploads, splits, previews, and downloads a PDF
+- **THEN** none of those actions invokes a server service
 
-### Requirement: Acceso público sin cuentas
+### Requirement: Public Access Without Accounts
 
-El sistema SHALL ser accesible para cualquier persona con la dirección del
-sitio, sin registro, invitación ni límite de documentos impuesto por la
-aplicación.
+The system SHALL be accessible to anyone with the site address, without
+registration, an invitation, or an application-imposed document limit.
 
-#### Scenario: Visitante anónimo
+#### Scenario: Anonymous visitor
 
-- **WHEN** una persona abre la dirección pública en un navegador compatible
-- **THEN** puede usar todas las funciones sin iniciar sesión
+- **WHEN** a person opens the public address in a compatible browser
+- **THEN** they can use all features without signing in
 
-### Requirement: Recursos de red acotados al sitio
+### Requirement: Network Resources Limited to the Site
 
-El sistema SHALL cargar todos sus recursos desde el propio dominio de
-publicación y SHALL NOT depender de CDN, fuentes remotas ni APIs externas.
+The system SHALL load all resources from its own hosting domain and SHALL NOT
+depend on CDNs, remote fonts, or external APIs.
 
-#### Scenario: Primera carga desde el hosting
+#### Scenario: First load from hosting
 
-- **WHEN** el navegador solicita la aplicación publicada
-- **THEN** todos los recursos necesarios se sirven desde el mismo sitio
+- **WHEN** the browser requests the published application
+- **THEN** all required resources are served from the same site
 
-### Requirement: Los PDFs no consumen recursos del hosting
+### Requirement: PDFs Do Not Consume Hosting Resources
 
-El sistema SHALL procesar los documentos en el cliente, de forma que el hosting
-solo sirva los archivos de la aplicación y no almacene ni transfiera los PDFs de
-las personas usuarias.
+The system SHALL process documents on the client so that hosting only serves
+the application's files and does not store or transfer users' PDFs.
 
-#### Scenario: Uso con documentos grandes
+#### Scenario: Use with large documents
 
-- **WHEN** muchas personas procesan PDFs desde la aplicación publicada
-- **THEN** el tráfico y el almacenamiento del hosting corresponden solo a los archivos estáticos de la aplicación
+- **WHEN** many people process PDFs using the published application
+- **THEN** hosting traffic and storage correspond only to the application's
+  static files
 
-### Requirement: Cabeceras de seguridad y caché
+### Requirement: Security and Cache Headers
 
-El despliegue de referencia SHALL servir la aplicación con cabeceras de
-seguridad básicas y SHALL cachear de forma duradera los recursos versionados.
+The reference deployment SHALL serve the application with basic security
+headers and SHALL cache versioned resources for a long duration.
 
-#### Scenario: Respuesta del hosting
+#### Scenario: Hosting response
 
-- **WHEN** el navegador solicita la página y sus recursos versionados
-- **THEN** la página incluye cabeceras de seguridad y los recursos versionados se sirven con caché de larga duración
+- **WHEN** the browser requests the page and its versioned resources
+- **THEN** the page includes security headers and versioned resources are
+  served with long-lived caching

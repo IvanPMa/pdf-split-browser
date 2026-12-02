@@ -2,125 +2,131 @@
 
 ## Purpose
 
-Ofrece una representación visual del documento y del resultado, y permite abrir
-el PDF final real en un visor navegable antes de descargarlo.
+Provide a visual representation of the document and result, and allow users to
+open the actual final PDF in a navigable viewer before downloading it.
 
 ## ADDED Requirements
 
-### Requirement: Cuadrícula de miniaturas del documento
+### Requirement: Document Thumbnail Grid
 
-El sistema SHALL mostrar una miniatura por cada página del documento original,
-identificada por su número y con un estado visual claro de marcada o no marcada.
+The system SHALL display one thumbnail for each page in the original document,
+identified by its page number and with a clear selected or unselected state.
 
-#### Scenario: Documento de varias páginas
+#### Scenario: Multi-page document
 
-- **WHEN** se abre un PDF de diez páginas
-- **THEN** la cuadrícula muestra diez miniaturas numeradas de la 1 a la 10
+- **WHEN** a ten-page PDF is opened
+- **THEN** the grid displays ten thumbnails numbered from 1 to 10
 
-#### Scenario: Página marcada
+#### Scenario: Selected page
 
-- **WHEN** la persona usuaria marca una página en modo Extraer
-- **THEN** su miniatura muestra el estado «Conservar» y un indicador de selección
+- **WHEN** the user selects a page in Extract mode
+- **THEN** its thumbnail displays the “Keep” state and a selection indicator
 
-#### Scenario: Página marcada para quitar
+#### Scenario: Page selected for removal
 
-- **WHEN** la persona usuaria marca una página en modo Quitar
-- **THEN** su miniatura muestra el estado «Quitar» y un indicador de eliminación
+- **WHEN** the user selects a page in Remove mode
+- **THEN** its thumbnail displays the “Remove” state and a removal indicator
 
-### Requirement: Carga perezosa de miniaturas
+### Requirement: Lazy Thumbnail Loading
 
-El sistema SHALL generar las miniaturas bajo demanda y SHALL reutilizar las ya
-generadas para el mismo documento, sin bloquear la interfaz.
+The system SHALL generate thumbnails on demand and SHALL reuse thumbnails
+already generated for the same document without blocking the interface.
 
-#### Scenario: Desplazamiento por un documento largo
+#### Scenario: Scroll through a long document
 
-- **WHEN** la persona usuaria se desplaza por un PDF extenso
-- **THEN** las miniaturas visibles se van generando y las lejanas permanecen como marcadores de carga
+- **WHEN** the user scrolls through a long PDF
+- **THEN** visible thumbnails are generated while off-screen thumbnails remain
+  as loading placeholders
 
-#### Scenario: Miniatura ya generada
+#### Scenario: Thumbnail already generated
 
-- **WHEN** una página aparece de nuevo en la cuadrícula o en el resumen del resultado
-- **THEN** el sistema reutiliza la imagen generada en lugar de volver a crearla
+- **WHEN** a page appears again in the grid or result summary
+- **THEN** the system reuses the generated image rather than generating it
+  again
 
-### Requirement: Resumen visual del PDF final
+### Requirement: Visual Summary of the Final PDF
 
-El sistema SHALL mostrar una tira con las primeras páginas del resultado y el
-número total, indicando la correspondencia con el documento original.
+The system SHALL display a strip containing the first pages of the result and
+the total page count, indicating their correspondence to the original document.
 
-#### Scenario: Resultado de tres páginas
+#### Scenario: Three-page result
 
-- **WHEN** el PDF final tiene tres páginas
-- **THEN** el resumen muestra tres miniaturas numeradas del 1 al 3 e indica el total de páginas
+- **WHEN** the final PDF contains three pages
+- **THEN** the summary displays three thumbnails numbered 1 to 3 and indicates
+  the page total
 
-#### Scenario: Resultado con muchas páginas
+#### Scenario: Result with many pages
 
-- **WHEN** el PDF final supera las 60 páginas
-- **THEN** el resumen muestra las primeras 60 y un contador con las restantes
+- **WHEN** the final PDF contains more than 60 pages
+- **THEN** the summary displays the first 60 and a counter for the remaining
+  pages
 
-### Requirement: Vista previa del PDF final real
+### Requirement: Preview of the Actual Final PDF
 
-El sistema SHALL abrir en un diálogo el PDF final generado, no una
-reconstrucción aproximada, y SHALL mostrar su nombre de archivo y el total de
-páginas.
+The system SHALL open the generated final PDF, not an approximate
+reconstruction, in a dialog and SHALL display its file name and total page count.
 
-#### Scenario: Abrir la vista previa
+#### Scenario: Open the preview
 
-- **WHEN** la persona usuaria pulsa «Vista previa» con un resultado válido
-- **THEN** se abre un diálogo con la primera página del PDF que se descargará y el nombre del archivo
+- **WHEN** the user selects “Preview” with a valid result
+- **THEN** a dialog opens with the first page of the PDF that will be
+  downloaded and the file name
 
-#### Scenario: Navegar entre páginas
+#### Scenario: Navigate between pages
 
-- **WHEN** la persona usuaria pulsa «Siguiente», «Anterior» o las flechas del teclado
-- **THEN** el visor muestra la página correspondiente y actualiza el indicador «Página X de Y»
+- **WHEN** the user selects “Next,” “Previous,” or the keyboard arrow keys
+- **THEN** the viewer displays the corresponding page and updates the “Page X
+  of Y” indicator
 
-#### Scenario: Límites de navegación
+#### Scenario: Navigation boundaries
 
-- **WHEN** la persona usuaria está en la primera o en la última página
-- **THEN** el botón que saldría del documento aparece deshabilitado
+- **WHEN** the user is on the first or last page
+- **THEN** the button that would move beyond the document is disabled
 
-### Requirement: Controles y cierre de la vista previa
+### Requirement: Preview Controls and Closure
 
-El sistema SHALL permitir cerrar la vista previa con el botón de cierre, con
-`Escape` o pulsando fuera del diálogo, y SHALL ofrecer la descarga desde el
-propio visor.
+The system SHALL allow the preview to be closed with the close button,
+`Escape`, or a click outside the dialog, and SHALL offer a download from within
+the viewer.
 
-#### Scenario: Cerrar con Escape
+#### Scenario: Close with Escape
 
-- **WHEN** la vista previa está abierta y la persona usuaria pulsa `Escape`
-- **THEN** el diálogo se cierra y vuelve al editor
+- **WHEN** the preview is open and the user presses `Escape`
+- **THEN** the dialog closes and returns to the editor
 
-#### Scenario: Descargar desde el visor
+#### Scenario: Download from the viewer
 
-- **WHEN** la persona usuaria pulsa «Descargar» dentro de la vista previa
-- **THEN** se descarga el mismo PDF que se está visualizando
+- **WHEN** the user selects “Download” in the preview
+- **THEN** the same PDF being viewed is downloaded
 
-### Requirement: Accesibilidad y foco de la vista previa
+### Requirement: Preview Accessibility and Focus
 
-El sistema SHALL comportarse como un diálogo modal: SHALL bloquear el
-desplazamiento de fondo, SHALL mantener el foco dentro del diálogo y SHALL
-devolverlo al control que lo abrió al cerrarse.
+The system SHALL behave as a modal dialog: it SHALL block background scrolling,
+keep focus inside the dialog, and return focus to the control that opened it
+when closed.
 
-#### Scenario: Apertura con teclado
+#### Scenario: Open with the keyboard
 
-- **WHEN** la persona usuaria abre la vista previa desde el teclado
-- **THEN** el foco se coloca en el botón de cierre y el resto de la página queda inerte
+- **WHEN** the user opens the preview using the keyboard
+- **THEN** focus moves to the close button and the rest of the page becomes
+  inert
 
-#### Scenario: Cierre y retorno del foco
+#### Scenario: Close and return focus
 
-- **WHEN** la persona usuaria cierra la vista previa
-- **THEN** el foco vuelve al botón «Vista previa» del editor
+- **WHEN** the user closes the preview
+- **THEN** focus returns to the editor's “Preview” button
 
-### Requirement: Adaptación y errores del visor
+### Requirement: Viewer Adaptation and Errors
 
-El sistema SHALL ajustar la página al espacio disponible sin recortarla y SHALL
-mostrar estados de carga y error comprensibles.
+The system SHALL fit the page to the available space without cropping it and
+SHALL display understandable loading and error states.
 
-#### Scenario: Ventana estrecha
+#### Scenario: Narrow window
 
-- **WHEN** la vista previa se abre en una pantalla pequeña
-- **THEN** la página se escala para caber completa y los controles siguen siendo utilizables
+- **WHEN** the preview is opened on a small screen
+- **THEN** the page is scaled to fit completely and the controls remain usable
 
-#### Scenario: Error al mostrar una página
+#### Scenario: Error displaying a page
 
-- **WHEN** una página del PDF final no se puede renderizar
-- **THEN** el visor muestra un mensaje de error sin cerrar el diálogo
+- **WHEN** a page of the final PDF cannot be rendered
+- **THEN** the viewer displays an error message without closing the dialog

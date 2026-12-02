@@ -2,104 +2,119 @@
 
 ## Purpose
 
-Permite incorporar un documento PDF a la aplicación, validarlo y conocer cuántas
-páginas contiene antes de trabajar con él, sin que el archivo salga del
-dispositivo de la persona usuaria.
+Allow a PDF document to be added to the application, validate it, and determine
+its page count before working with it, without the file leaving the user's
+device.
 
 ## ADDED Requirements
 
-### Requirement: Carga de un PDF
+### Requirement: PDF Upload
 
-El sistema SHALL permitir añadir un único archivo PDF mediante arrastre y
-soltura sobre la zona de carga o mediante el selector de archivos del sistema.
+The system SHALL allow a single PDF file to be added by dragging and dropping
+it onto the upload area or by using the system file picker.
 
-#### Scenario: Añadir un PDF arrastrándolo
+#### Scenario: Add a PDF by dragging it
 
-- **WHEN** la persona usuaria arrastra un archivo PDF válido sobre la zona de carga
-- **THEN** el sistema lo abre, muestra el progreso de lectura y pasa al editor de páginas
+- **WHEN** the user drags a valid PDF file onto the upload area
+- **THEN** the system opens it, shows reading progress, and moves to the page
+  editor
 
-#### Scenario: Añadir un PDF desde el selector
+#### Scenario: Add a PDF using the file picker
 
-- **WHEN** la persona usuaria activa la zona de carga con el teclado o el ratón y elige un PDF
-- **THEN** el sistema abre el archivo elegido y pasa al editor de páginas
+- **WHEN** the user activates the upload area with the keyboard or mouse and
+  chooses a PDF
+- **THEN** the system opens the selected file and moves to the page editor
 
-### Requirement: Rechazo de archivos que no son PDF
+### Requirement: Reject Non-PDF Files
 
-El sistema SHALL rechazar cualquier archivo cuya extensión o tipo declarado no
-corresponda a un PDF, y SHALL mostrar un mensaje de error comprensible sin
-abrir el editor.
+The system SHALL reject any file whose extension or declared type does not
+identify it as a PDF, and SHALL display an understandable error message without
+opening the editor.
 
-#### Scenario: Archivo con otra extensión
+#### Scenario: File with another extension
 
-- **WHEN** la persona usuaria intenta cargar un archivo que no termina en `.pdf` ni declara el tipo PDF
-- **THEN** el sistema muestra «Solo se admiten archivos PDF. Elige un documento .pdf.» y permanece en la pantalla de inicio
+- **WHEN** the user attempts to upload a file that does not end in `.pdf` and
+  does not declare a PDF type
+- **THEN** the system displays “Only PDF files are supported. Choose a .pdf
+  document.” and remains on the landing page
 
-#### Scenario: Archivo PDF dañado o con cabecera ausente
+#### Scenario: Damaged PDF or missing header
 
-- **WHEN** el archivo tiene extensión PDF pero está vacío o no contiene la firma `%PDF-`
-- **THEN** el sistema muestra un error de archivo vacío o no válido y no abre el editor
+- **WHEN** a file has a PDF extension but is empty or does not contain the
+  `%PDF-` signature
+- **THEN** the system displays an empty-file or invalid-file error and does not
+  open the editor
 
-### Requirement: Detección y presentación del número de páginas
+### Requirement: Detect and Display the Page Count
 
-El sistema SHALL determinar el número de páginas del PDF y SHALL mostrarlo junto
-al nombre del archivo y su tamaño en cuanto el documento termina de cargarse.
+The system SHALL determine the number of pages in the PDF and SHALL display it
+alongside the file name and size as soon as the document finishes loading.
 
-#### Scenario: PDF válido con varias páginas
+#### Scenario: Valid multi-page PDF
 
-- **WHEN** se carga un PDF válido de diez páginas
-- **THEN** el sistema muestra «10 páginas», el nombre del archivo, su tamaño y una miniatura por página
+- **WHEN** a valid ten-page PDF is loaded
+- **THEN** the system displays “10 pages,” the file name, its size, and one
+  thumbnail per page
 
-#### Scenario: PDF de una sola página
+#### Scenario: Single-page PDF
 
-- **WHEN** se carga un PDF válido de una página
-- **THEN** el sistema muestra «1 página» en singular
+- **WHEN** a valid one-page PDF is loaded
+- **THEN** the system displays “1 page”
 
-### Requirement: Rechazo de documentos sin páginas
+### Requirement: Reject Documents Without Pages
 
-El sistema SHALL rechazar un PDF que no contenga ninguna página y SHALL
-informarlo sin crear una sesión de edición.
+The system SHALL reject a PDF with no pages and SHALL report the issue without
+creating an editing session.
 
-#### Scenario: Documento sin páginas
+#### Scenario: Document with no pages
 
-- **WHEN** el archivo se abre correctamente pero declara cero páginas
-- **THEN** el sistema muestra «El PDF no contiene páginas.» y libera el documento
+- **WHEN** the file opens successfully but reports zero pages
+- **THEN** the system displays “The PDF contains no pages” and releases the
+  document
 
-### Requirement: Errores de apertura del documento
+### Requirement: Document-Opening Errors
 
-El sistema SHALL traducir los fallos de apertura a mensajes en español y SHALL
-mantener intacto el documento que ya estuviera abierto.
+The system SHALL translate opening failures into messages in the active
+language and SHALL leave any previously open document intact.
 
-#### Scenario: PDF protegido con contraseña
+#### Scenario: Password-protected PDF
 
-- **WHEN** la persona usuaria intenta abrir un PDF cifrado
-- **THEN** el sistema explica que debe quitar la protección y conserva el documento anterior si lo había
+- **WHEN** the user attempts to open an encrypted PDF
+- **THEN** the system explains that the protection must be removed and
+  preserves the previous document, if any
 
-#### Scenario: PDF corrupto o demasiado grande
+#### Scenario: Corrupt or oversized PDF
 
-- **WHEN** el archivo no se puede interpretar o el dispositivo no tiene memoria suficiente
-- **THEN** el sistema muestra un mensaje descriptivo y no deja la interfaz bloqueada
+- **WHEN** the file cannot be parsed or the device does not have enough memory
+- **THEN** the system displays a descriptive message and does not leave the
+  interface blocked
 
-### Requirement: Ciclo de vida del documento abierto
+### Requirement: Open-Document Lifecycle
 
-El sistema SHALL permitir reemplazar el documento actual por otro o cerrarlo, y
-SHALL liberar los recursos del documento anterior al hacerlo.
+The system SHALL allow the current document to be replaced with another
+document or closed, and SHALL release the previous document's resources when
+doing so.
 
-#### Scenario: Cambiar de PDF
+#### Scenario: Change the PDF
 
-- **WHEN** hay un documento abierto y la persona usuaria elige «Cambiar PDF» y carga otro
-- **THEN** el editor muestra el nuevo documento con su propio recuento y selección vacía
+- **WHEN** a document is open and the user selects “Change PDF” and uploads
+  another file
+- **THEN** the editor displays the new document with its own page count and an
+  empty selection
 
-#### Scenario: Cerrar el documento
+#### Scenario: Close the document
 
-- **WHEN** la persona usuaria pulsa «Cerrar»
-- **THEN** el sistema vuelve a la pantalla de inicio, descarta la selección y libera el documento
+- **WHEN** the user selects “Close”
+- **THEN** the system returns to the landing page, discards the selection, and
+  releases the document
 
-### Requirement: Estado de carga y cargas simultáneas
+### Requirement: Loading State and Concurrent Uploads
 
-El sistema SHALL indicar visualmente que está leyendo el archivo y SHALL ignorar
-nuevos intentos de carga mientras el anterior sigue en curso.
+The system SHALL visually indicate that the file is being read and SHALL ignore
+new upload attempts while the current one is in progress.
 
-#### Scenario: Lectura en curso
+#### Scenario: Reading in progress
 
-- **WHEN** un archivo se está abriendo
-- **THEN** la zona de carga muestra «Leyendo el PDF…» y no acepta otra carga hasta terminar
+- **WHEN** a file is being opened
+- **THEN** the upload area displays “Reading the PDF…” and does not accept
+  another upload until the operation completes

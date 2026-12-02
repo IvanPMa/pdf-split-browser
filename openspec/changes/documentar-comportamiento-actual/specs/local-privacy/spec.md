@@ -2,91 +2,97 @@
 
 ## Purpose
 
-Garantiza que los documentos se procesan exclusivamente en el navegador de la
-persona usuaria, sin subidas, cuentas, rastreo ni almacenamiento persistente de
-los archivos.
+Ensure that documents are processed exclusively in the user's browser, without
+uploads, accounts, tracking, or persistent storage of files.
 
 ## ADDED Requirements
 
-### Requirement: Procesamiento exclusivamente local
+### Requirement: Exclusively Local Processing
 
-El sistema SHALL leer, analizar y transformar el PDF dentro del navegador y
-SHALL NOT enviar el documento ni parte de él a ningún servidor.
+The system SHALL read, parse, and transform PDFs in the browser and SHALL NOT
+send the document or any part of it to a server.
 
-#### Scenario: Carga de un documento
+#### Scenario: Upload a document
 
-- **WHEN** la persona usuaria añade un PDF
-- **THEN** el archivo se lee en memoria local y no se realiza ninguna petición de red con su contenido
+- **WHEN** the user adds a PDF
+- **THEN** the file is read in local memory and no network request containing
+  its contents is made
 
-#### Scenario: Generación del resultado
+#### Scenario: Generate the result
 
-- **WHEN** se extrae o se quita una página
-- **THEN** el nuevo PDF se construye en el dispositivo y la descarga se origina desde memoria local
+- **WHEN** a page is extracted or removed
+- **THEN** the new PDF is built on the device and the download originates from
+  local memory
 
-### Requirement: Sin cuentas ni datos personales
+### Requirement: No Accounts or Personal Data
 
-El sistema SHALL funcionar sin registro, inicio de sesión ni recogida de datos
-personales, y SHALL estar disponible para cualquier visitante sin límite de uso
-por cuenta.
+The system SHALL work without registration, sign-in, or collection of personal
+data, and SHALL be available to any visitor without an account-based usage
+limit.
 
-#### Scenario: Primera visita
+#### Scenario: First visit
 
-- **WHEN** una persona entra por primera vez en la aplicación
-- **THEN** puede cargar y dividir un PDF sin crear una cuenta ni facilitar datos personales
+- **WHEN** a person visits the application for the first time
+- **THEN** they can upload and split a PDF without creating an account or
+  providing personal data
 
-### Requirement: Sin persistencia de documentos
+### Requirement: No Document Persistence
 
-El sistema SHALL NOT guardar el documento, la selección ni el resultado en
-`localStorage`, `sessionStorage`, cookies o IndexedDB, y SHALL mantenerlos
-únicamente en memoria mientras la pestaña está abierta.
+The system SHALL NOT save the document, selection, or result in `localStorage`,
+`sessionStorage`, cookies, or IndexedDB, and SHALL keep them only in memory
+while the tab is open.
 
-#### Scenario: Recarga de la página
+#### Scenario: Reload the page
 
-- **WHEN** la persona usuaria recarga la pestaña después de cargar un PDF
-- **THEN** la aplicación vuelve a la pantalla de inicio sin recuperar el documento ni la selección
+- **WHEN** the user reloads the tab after uploading a PDF
+- **THEN** the application returns to the landing page without restoring the
+  document or selection
 
-#### Scenario: Cierre del documento
+#### Scenario: Close the document
 
-- **WHEN** la persona usuaria pulsa «Cerrar»
-- **THEN** el documento, sus miniaturas y la selección se descartan de la memoria de la aplicación
+- **WHEN** the user selects “Close”
+- **THEN** the document, its thumbnails, and the selection are discarded from
+  the application's memory
 
-### Requirement: Sin almacenamiento en el servidor
+### Requirement: No Server-Side Storage
 
-El sistema SHALL NOT disponer de backend, base de datos ni almacenamiento
-remoto para los documentos, y SHALL servir únicamente los archivos estáticos de
-la propia aplicación.
+The system SHALL NOT have a backend, database, or remote document storage, and
+SHALL serve only the application's static files.
 
-#### Scenario: Revisión del tráfico de red
+#### Scenario: Review network traffic
 
-- **WHEN** se inspeccionan las peticiones de red durante el uso normal
-- **THEN** solo aparecen recursos estáticos de la propia aplicación y el trabajador de PDF incluido en ella
+- **WHEN** network requests during normal use are inspected
+- **THEN** only static resources from the application itself and its included
+  PDF worker are present
 
-### Requirement: Sin rastreo ni terceros
+### Requirement: No Tracking or Third Parties
 
-El sistema SHALL NOT incluir analítica, píxeles de seguimiento, fuentes
-externas, CDN ni llamadas a servicios de terceros.
+The system SHALL NOT include analytics, tracking pixels, external fonts, CDNs,
+or calls to third-party services.
 
-#### Scenario: Carga inicial
+#### Scenario: Initial load
 
-- **WHEN** la aplicación se abre en el navegador
-- **THEN** no se solicita ningún recurso a un dominio externo al de la aplicación
+- **WHEN** the application is opened in the browser
+- **THEN** no resource is requested from a domain outside the application
 
-### Requirement: Descarga controlada por la persona usuaria
+### Requirement: User-Controlled Download
 
-El sistema SHALL entregar el resultado como una descarga del navegador y SHALL
-dejar en manos de la persona usuaria decidir si conserva el archivo.
+The system SHALL deliver the result as a browser download and SHALL leave it to
+the user to decide whether to keep the file.
 
-#### Scenario: Resultado descargado
+#### Scenario: Download the result
 
-- **WHEN** la persona usuaria descarga el PDF final
-- **THEN** el archivo se guarda en la ubicación que el navegador tenga configurada y la aplicación no conserva una copia
+- **WHEN** the user downloads the final PDF
+- **THEN** the file is saved to the location configured in the browser and the
+  application does not retain a copy
 
-### Requirement: Liberación de recursos temporales
+### Requirement: Release Temporary Resources
 
-El sistema SHALL liberar los recursos del documento anterior al reemplazarlo o
-cerrarlo, y SHALL revocar las direcciones temporales usadas para descargar.
+The system SHALL release resources for the previous document when it is
+replaced or closed, and SHALL revoke temporary download URLs.
 
-#### Scenario: Reemplazo de documento
+#### Scenario: Replace a document
 
-- **WHEN** se carga un segundo PDF sobre uno ya abierto
-- **THEN** el documento anterior y sus miniaturas dejan de utilizarse y se liberan
+- **WHEN** a second PDF is uploaded while another is already open
+- **THEN** the previous document and its thumbnails are no longer used and are
+  released

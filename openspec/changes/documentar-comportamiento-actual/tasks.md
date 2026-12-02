@@ -1,41 +1,85 @@
 # Tasks
 
-## 1. Inventario y coherencia de las especificaciones
+## 1. Specification inventory and consistency
 
-- [ ] 1.1 Confirmar que existen las siete especificaciones declaradas en el proposal (`document-intake`, `page-selection`, `pdf-output`, `result-preview`, `local-privacy`, `static-hosting`, `interface-guidelines`) y que `openspec validate documentar-comportamiento-actual` termina sin errores
-- [ ] 1.2 Ejecutar `openspec validate documentar-comportamiento-actual --strict` y corregir cualquier requisito sin escenario, sin `WHEN`/`THEN` o con descripción superior a 500 caracteres
-- [ ] 1.3 Revisar que cada capacidad usa kebab-case, que el contenido está en español y que `SHALL`/`MUST` se mantienen en inglés; verificar con una búsqueda en `openspec/changes/documentar-comportamiento-actual/specs/`
+- [ ] 1.1 Confirm that the seven specifications declared in the proposal exist
+  (`document-intake`, `page-selection`, `pdf-output`, `result-preview`,
+  `local-privacy`, `static-hosting`, `interface-guidelines`) and that
+  `openspec validate documentar-comportamiento-actual` completes without errors
+- [ ] 1.2 Run `openspec validate documentar-comportamiento-actual --strict` and
+  fix any requirement without a scenario, without `WHEN`/`THEN`, or with a
+  description longer than 500 characters
+- [ ] 1.3 Check that each capability uses kebab-case and that all specification
+  content is in English, with normative terms such as `SHALL`/`MUST` retained;
+  verify with a search in
+  `openspec/changes/documentar-comportamiento-actual/specs/`
 
-## 2. Verificación de carga y selección
+## 2. Intake and selection verification
 
-- [ ] 2.1 Contrastar `document-intake` con `src/App.tsx` y `src/components/Dropzone.tsx`: carga por arrastre y selector, rechazo de no PDF, archivo vacío, firma `%PDF-`, cero páginas, PDF cifrado y reemplazo/cierre; anotar cualquier discrepancia y corregir la especificación o abrir un cambio
-- [ ] 2.2 Verificar los escenarios de `page-selection` en la interfaz con un PDF de diez páginas: `1, 3, 5`, `5-8`, `1 a 3`, `8-6`, `1; 2, 4`, `abc`, `0`, `3-`, «Todas», «Ninguna» e «Invertir»; comprobar que la selección anterior se conserva ante errores
-- [ ] 2.3 Verificar la sincronización texto-miniaturas: marcar la página 10 desde la cuadrícula debe mostrar `1-2, 4, 10` cuando la selección previa era `1, 2, 4`, y debe limpiar el error del campo
-- [ ] 2.4 Ejecutar `npm run typecheck` y confirmar que el proyecto compila sin errores tras la documentación
+- [ ] 2.1 Compare `document-intake` with `src/App.tsx` and
+  `src/components/Dropzone.tsx`: drag-and-drop and picker upload, rejection of
+  non-PDF files, empty files, `%PDF-` signature, zero pages, encrypted PDFs,
+  and document replacement/closure; record any discrepancy and correct the
+  specification or open a change
+- [ ] 2.2 Verify the `page-selection` scenarios in the interface with a
+  ten-page PDF: `1, 3, 5`, `5-8`, `1 to 3`, `8-6`, `1; 2, 4`, `abc`, `0`,
+  `3-`, “All,” “None,” and “Invert”; confirm that the previous selection is
+  preserved when input is invalid
+- [ ] 2.3 Verify text-to-thumbnail synchronization: selecting page 10 in the
+  grid must show `1-2, 4, 10` when the previous selection was `1, 2, 4`, and
+  must clear the field error
+- [ ] 2.4 Run `npm run typecheck` and confirm that the project compiles without
+  errors after the documentation changes
 
-## 3. Verificación de salida y vista previa
+## 3. Output and preview verification
 
-- [ ] 3.1 Generar un PDF temporal de diez páginas y comprobar que extraer `1, 3, 5` produce un PDF de tres páginas con el contenido de las páginas originales 1, 3 y 5, en ese orden
-- [ ] 3.2 Comprobar que quitar `2, 4, 5` produce siete páginas con las originales 1, 3, 6, 7, 8, 9 y 10; comprobar también que quitar sin marcar páginas produce un PDF de diez páginas y que marcar todas deshabilita la exportación
-- [ ] 3.3 Verificar los nombres de archivo: `demo-10-paginas-paginas-1_5_7.pdf`, `demo-10-paginas-sin-3-paginas.pdf`, el caso de etiqueta de más de 48 caracteres y el nombre base vacío
-- [ ] 3.4 Abrir la vista previa del PDF final y comprobar nombre, total de páginas, navegación con botones y flechas, límites en primera y última página, cierre con `Escape`, trampa de foco y retorno del foco al botón de origen
-- [ ] 3.5 Revisar la interfaz a 390 píxeles de ancho: una sola columna, cuadrícula de dos miniaturas por fila, sin desplazamiento horizontal y con la vista previa utilizable
-- [ ] 3.6 Eliminar los PDF y archivos temporales creados para estas comprobaciones y confirmar que no quedan en el repositorio
+- [ ] 3.1 Generate a temporary ten-page PDF and confirm that extracting
+  `1, 3, 5` produces a three-page PDF containing original pages 1, 3, and 5 in
+  that order
+- [ ] 3.2 Confirm that removing `2, 4, 5` produces seven pages containing
+  original pages 1, 3, 6, 7, 8, 9, and 10; also confirm that removing no
+  selected pages produces a ten-page PDF and that selecting all pages disables
+  export
+- [ ] 3.3 Verify file names:
+  `demo-10-paginas-paginas-1_5_7.pdf`,
+  `demo-10-paginas-sin-3-paginas.pdf`, the label-longer-than-48-characters
+  case, and an empty base name
+- [ ] 3.4 Open the final PDF preview and check the name, page count, button and
+  arrow-key navigation, first- and last-page boundaries, closing with
+  `Escape`, focus trapping, and focus returning to the trigger button
+- [ ] 3.5 Review the interface at 390 pixels wide: one column, a two-thumbnail
+  grid per row, no horizontal scrolling, and a usable preview
+- [ ] 3.6 Delete the temporary PDFs and files created for these checks and
+  confirm that none remain in the repository
 
-## 4. Verificación de privacidad, hosting e interfaz
+## 4. Privacy, hosting, and interface verification
 
-- [ ] 4.1 Inspeccionar las peticiones de red durante carga, extracción, vista previa y descarga: solo deben aparecer recursos del origen de la aplicación; confirmar que `localStorage`, `sessionStorage`, cookies e IndexedDB están vacíos
-- [ ] 4.2 Ejecutar `npm run build` y `npm run preview`, comprobar que el worker de PDF.js se sirve desde el sitio y que `netlify.toml` declara `npm run build`, `dist` y Node 22
-- [ ] 4.3 Ejecutar una auditoría de accesibilidad sobre la compilación de producción y confirmar que no hay fallos de contraste, foco ni semántica en la pantalla inicial, el editor y la vista previa
-- [ ] 4.4 Revisar que todos los textos visibles y mensajes de error nuevos o existentes están en español y que `index.html` declara `lang="es"`
+- [ ] 4.1 Inspect network requests during upload, extraction, preview, and
+  download: only application-origin resources should appear; confirm that
+  `localStorage`, `sessionStorage`, cookies, and IndexedDB are empty
+- [ ] 4.2 Run `npm run build` and `npm run preview`; confirm that the PDF.js
+  worker is served from the site and that `netlify.toml` specifies
+  `npm run build`, `dist`, and Node 22
+- [ ] 4.3 Run an accessibility audit against the production build and confirm
+  there are no contrast, focus, or semantics issues on the landing page, in the
+  editor, or in the preview
+- [ ] 4.4 Confirm that all visible text and error messages, new or existing,
+  are in Spanish and that `index.html` declares `lang="es"`
 
-## 5. Documentación del método SDD
+## 5. SDD method documentation
 
-- [ ] 5.1 Añadir al `README.md` una sección «Desarrollo guiado por especificaciones» que explique SDD + OpenSpec, el flujo propose → apply → archive y dónde viven `openspec/specs/` y `openspec/changes/`
-- [ ] 5.2 Verificar que los comandos documentados (`openspec list --specs`, `npm run build`, `npm run typecheck`) funcionan tal como se escriben
-- [ ] 5.3 Revisar que el README y las especificaciones no se contradicen en privacidad, modos, formatos de selección ni despliegue; corregir la fuente que esté desactualizada
+- [ ] 5.1 Add a “Specification-Driven Development” section to `README.md`
+  explaining SDD + OpenSpec, the propose → apply → archive workflow, and where
+  `openspec/specs/` and `openspec/changes/` are located
+- [ ] 5.2 Verify that the documented commands (`openspec list --specs`,
+  `npm run build`, `npm run typecheck`) work as written
+- [ ] 5.3 Check that the README and specifications do not contradict each
+  other on privacy, modes, selection formats, or deployment; correct whichever
+  source is out of date
 
 ## Workflow follow-up
 
-- Archivar el cambio con `openspec archive documentar-comportamiento-actual` una vez completadas las tareas y la revisión.
-- Verificar que `openspec/specs/` contiene las siete capacidades y que `openspec list --specs` las muestra.
+- Archive the change with `openspec archive documentar-comportamiento-actual`
+  after completing the tasks and review.
+- Confirm that `openspec/specs/` contains all seven capabilities and that
+  `openspec list --specs` displays them.

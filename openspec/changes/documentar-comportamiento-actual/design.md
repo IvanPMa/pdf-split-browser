@@ -2,74 +2,74 @@
 
 ## Context
 
-La aplicación existe y funciona con React 19, TypeScript y Vite. El PDF se
-procesa en el navegador con `pdf-lib` para construir la salida y `pdf.js` para
-miniaturas y vista previa. La publicación prevista es un sitio estático en
-Netlify. No había ninguna especificación en `openspec/specs/`, así que este
-cambio documenta el estado actual como línea base SDD. La motivación está en
+The application exists and works with React 19, TypeScript, and Vite. PDFs are
+processed in the browser with `pdf-lib` to build the output and `pdf.js` for
+thumbnails and preview. The planned publication target is a static site on
+Netlify. There were no specifications in `openspec/specs/`, so this change
+documents the current state as an SDD baseline. The motivation is described in
 `proposal.md`.
 
 ## Goals / Non-Goals
 
 **Goals:**
 
-- Crear una línea base de siete capacidades que describa el comportamiento
-  observable y verificable de la aplicación actual.
-- Mantener una correspondencia explícita entre cada capacidad y las partes del
-  código que la implementan.
-- Dejar definido el flujo SDD + OpenSpec para que los próximos cambios nazcan
-  como propuestas y actualicen las especificaciones al archivarse.
-- Asegurar que las especificaciones no introducen funciones que aún no existen.
+- Create a baseline of seven capabilities describing the application's
+  observable and verifiable behavior.
+- Maintain an explicit mapping between each capability and the code that
+  implements it.
+- Define the SDD + OpenSpec workflow so future changes start as proposals and
+  update the specifications when archived.
+- Ensure the specifications do not introduce features that do not yet exist.
 
 **Non-Goals:**
 
-- Cambiar el código, el diseño visual o el comportamiento de la aplicación.
-- Añadir funciones nuevas como PWA, reordenación de páginas, persistencia en
-  IndexedDB o internacionalización.
-- Crear una suite de pruebas automatizadas; la verificación de este cambio es
-  documental y manual.
-- Documentar detalles internos que puedan cambiar sin afectar al contrato
-  observable.
+- Change the code, visual design, or application behavior.
+- Add features such as a PWA, page reordering, IndexedDB persistence, or
+  internationalization.
+- Create an automated test suite; verification for this change is documentary
+  and manual.
+- Document internal details that may change without affecting the observable
+  contract.
 
 ## Decisions
 
-### 1. Siete capacidades por flujo observable
+### 1. Seven capabilities organized by observable workflow
 
-Se divide el sistema en `document-intake`, `page-selection`, `pdf-output`,
-`result-preview`, `local-privacy`, `static-hosting` e `interface-guidelines`.
+The system is divided into `document-intake`, `page-selection`, `pdf-output`,
+`result-preview`, `local-privacy`, `static-hosting`, and
+`interface-guidelines`.
 
-**Por qué:** cada capacidad agrupa requisitos que cambian por motivos distintos
-y puede evolucionar sin arrastrar a las demás. `local-privacy` y
-`static-hosting` se separan porque una cosa es qué ocurre con los datos y otra
-cómo se publica y financia el sitio.
+**Why:** each capability groups requirements that change for different reasons
+and can evolve without pulling in the others. `local-privacy` and
+`static-hosting` are separate because one describes what happens to data and
+the other describes how the site is published and funded.
 
-**Alternativas descartadas:** una única especificación monolítica (difícil de
-revisar y de mantener) y una especificación por componente React (demasiado
-ligada a la implementación y no al comportamiento).
+**Alternatives considered:** one monolithic specification (difficult to review
+and maintain) and one specification per React component (too closely tied to
+implementation rather than behavior).
 
-### 2. Documentar el comportamiento existente, no el deseado
+### 2. Document existing behavior, not desired behavior
 
-Cada requisito se contrastó con el código y con las pruebas manuales realizadas.
-Cuando el código y el README discrepaban, prevaleció el comportamiento
-observable. Las funciones no implementadas se excluyeron en lugar de
-especificarse como pendientes.
+Each requirement was checked against the code and manual tests. When the code
+and README disagreed, observable behavior took precedence. Unimplemented
+features were excluded rather than documented as pending.
 
-**Por qué:** una línea base solo sirve si es cierta. SDD exige que las
-especificaciones describan el sistema real para que los cambios posteriores
-puedan medirse contra ellas.
+**Why:** a baseline is useful only if it is accurate. SDD requires
+specifications to describe the real system so future changes can be measured
+against them.
 
-### 3. Especificaciones como contratos de comportamiento
+### 3. Specifications as behavioral contracts
 
-Los requisitos usan `SHALL`/`MUST`, y cada uno incluye escenarios `WHEN`/`THEN`
-comprobables. Se evitan nombres de funciones, clases y librerías dentro de las
-especificaciones; esos detalles viven en este diseño.
+Requirements use `SHALL`/`MUST`, and each includes verifiable `WHEN`/`THEN`
+scenarios. Function, class, and library names are excluded from specifications;
+those details belong in this design.
 
-**Por qué:** permite cambiar la implementación sin reescribir el contrato y
-facilita convertir cada escenario en una prueba futura.
+**Why:** this allows the implementation to change without rewriting the
+contract and makes it easier to turn each scenario into a future test.
 
-### 4. Correspondencia entre capacidades y código
+### 4. Mapping capabilities to code
 
-| Capacidad | Implementación principal |
+| Capability | Main implementation |
 |---|---|
 | `document-intake` | `src/App.tsx`, `src/components/Dropzone.tsx`, `src/lib/pdfjs.ts` |
 | `page-selection` | `src/lib/pageSpec.ts`, `src/components/Editor.tsx`, `src/components/PageGrid.tsx` |
@@ -79,61 +79,60 @@ facilita convertir cada escenario en una prueba futura.
 | `static-hosting` | `vite.config.ts`, `netlify.toml`, `public/robots.txt` |
 | `interface-guidelines` | `src/index.css`, `src/components/*`, `index.html` |
 
-**Por qué:** facilita localizar el impacto de un futuro cambio y mantiene el
-diseño conectado con el código sin meter detalles de implementación en las
-especificaciones.
+**Why:** this makes it easier to locate the impact of a future change and
+keeps the design connected to the code without putting implementation details
+in the specifications.
 
-### 5. Flujo SDD + OpenSpec
+### 5. SDD + OpenSpec workflow
 
-El ciclo acordado es: explorar o proponer (`openspec-propose`), implementar
-(`openspec-apply-change`), verificar y archivar (`openspec-archive-change`). Al
-archivar, las especificaciones delta se incorporan a `openspec/specs/` y el
-cambio pasa a `openspec/changes/archive/`.
+The agreed cycle is: explore or propose (`openspec-propose`), implement
+(`openspec-apply-change`), then verify and archive
+(`openspec-archive-change`). When archived, delta specifications are added to
+`openspec/specs/` and the change moves to `openspec/changes/archive/`.
 
-**Por qué:** OpenSpec ya está inicializado y genera las skills necesarias. Un
-solo flujo evita documentación paralela y mantiene el historial de decisiones.
+**Why:** OpenSpec is already initialized and generates the required skills. A
+single workflow avoids parallel documentation and preserves decision history.
 
-**Regla de trabajo:** ningún cambio de comportamiento se implementa sin un
-cambio de OpenSpec asociado; los cambios puramente internos que no alteren el
-contrato pueden usar `skip_specs: true`.
+**Working rule:** no behavior change is implemented without an associated
+OpenSpec change; purely internal changes that do not alter the contract may use
+`skip_specs: true`.
 
-### 6. Privacidad basada en memoria y descarga local
+### 6. Privacy through in-memory processing and local downloads
 
-No se persiste nada. El documento vive en memoria, la descarga se crea con un
-`Blob` local y las URL temporales se revocan. No se añaden analítica, cookies ni
-almacenamiento del navegador.
+Nothing is persisted. The document remains in memory, the download is created
+with a local `Blob`, and temporary URLs are revoked. No analytics, cookies, or
+browser storage are added.
 
-**Por qué:** es el requisito central del producto y la opción más segura para
-una herramienta pública. IndexedDB se descartó porque añade persistencia,
-consentimiento y riesgo en equipos compartidos sin mejorar el flujo actual.
+**Why:** this is the product's central requirement and the safest option for a
+public tool. IndexedDB was rejected because it adds persistence, consent
+requirements, and risk on shared computers without improving the current
+workflow.
 
 ## Risks / Trade-offs
 
-- **Deriva entre especificaciones y código** → Todo cambio de comportamiento
-  debe pasar por OpenSpec; las tareas de verificación incluyen contrastar los
-  escenarios con la aplicación.
-- **Documentar un fallo como si fuera correcto** → Los escenarios se limitan a
-  lo observado y probado; si aparece una discrepancia, se corrige el código o se
-  abre un cambio, no se maquilla la especificación.
-- **Solapamiento entre privacidad, hosting e interfaz** → Cada capacidad tiene
-  un límite claro: datos y red en `local-privacy`, publicación y costes en
-  `static-hosting`, accesibilidad y idioma en `interface-guidelines`.
-- **Especificaciones demasiado detalladas y frágiles** → Se describen entradas,
-  salidas y mensajes observables, no estructuras internas ni nombres de
-  funciones.
-- **Sin pruebas automatizadas en este cambio** → Las tareas incluyen una
-  verificación manual guiada; una propuesta futura puede convertir escenarios en
-  pruebas.
+- **Drift between specifications and code** → Every behavior change must go
+  through OpenSpec; verification tasks include checking the scenarios against
+  the application.
+- **Documenting a bug as correct behavior** → Scenarios are limited to what was
+  observed and tested; if a discrepancy appears, fix the code or open a change
+  rather than disguising it in the specification.
+- **Overlap between privacy, hosting, and interface** → Each capability has a
+  clear boundary: data and network in `local-privacy`, publication and costs
+  in `static-hosting`, accessibility and language in `interface-guidelines`.
+- **Overly detailed, fragile specifications** → Describe observable inputs,
+  outputs, and messages rather than internal structures or function names.
+- **No automated tests in this change** → Tasks include a guided manual
+  verification; a future proposal can turn scenarios into tests.
 
 ## Migration Plan
 
-1. Revisar y validar los artefactos del cambio con `openspec validate`.
-2. Archivar el cambio para copiar las siete capacidades a `openspec/specs/`.
-3. A partir de ahí, usar `openspec list --specs` como inventario y abrir un
-   cambio nuevo para cualquier modificación de comportamiento.
-4. No hay migración de datos ni despliegue asociado: la aplicación no cambia.
+1. Review and validate the change artifacts with `openspec validate`.
+2. Archive the change to copy the seven capabilities to `openspec/specs/`.
+3. From then on, use `openspec list --specs` as the inventory and open a new
+   change for any behavior modification.
+4. No data migration or deployment is required; the application is unchanged.
 
 ## Open Questions
 
-Ninguna. Las dudas de alcance se resolvieron a favor de documentar únicamente lo
-que la aplicación ya hace.
+None. Scope questions were resolved in favor of documenting only what the
+application already does.

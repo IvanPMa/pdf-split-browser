@@ -2,138 +2,143 @@
 
 ## Purpose
 
-Define cómo la persona usuaria marca páginas mediante texto o miniaturas, cómo
-se validan los números y cómo se mantiene una única selección coherente entre el
-campo de texto, la cuadrícula y el resultado.
+Define how users select pages with text or thumbnails, how page numbers are
+validated, and how a single consistent selection is maintained across the text
+field, grid, and result.
 
 ## ADDED Requirements
 
-### Requirement: Selección mediante lista de números
+### Requirement: Select Pages Using a Number List
 
-El sistema SHALL aceptar una lista de páginas separadas por comas, punto y coma
-o espacios, y SHALL marcar exactamente las páginas indicadas.
+The system SHALL accept a list of pages separated by commas, semicolons, or
+spaces and SHALL select exactly the specified pages.
 
-#### Scenario: Lista simple
+#### Scenario: Simple list
 
-- **WHEN** la persona usuaria escribe `1, 3, 5`
-- **THEN** el sistema marca las páginas 1, 3 y 5 y ninguna más
+- **WHEN** the user enters `1, 3, 5`
+- **THEN** the system selects pages 1, 3, and 5, and no others
 
-#### Scenario: Separadores mezclados
+#### Scenario: Mixed separators
 
-- **WHEN** la persona usuaria escribe `1; 2, 4`
-- **THEN** el sistema marca las páginas 1, 2 y 4
+- **WHEN** the user enters `1; 2, 4`
+- **THEN** the system selects pages 1, 2, and 4
 
-### Requirement: Selección mediante rangos
+### Requirement: Select Pages Using Ranges
 
-El sistema SHALL aceptar rangos con guion o con la palabra «a», incluyendo
-rangos escritos en orden descendente, y SHALL marcar todas las páginas
-comprendidas entre sus extremos.
+The system SHALL accept ranges using a hyphen or the word “to,” including
+descending ranges, and SHALL select every page between the endpoints.
 
-#### Scenario: Rango ascendente
+#### Scenario: Ascending range
 
-- **WHEN** la persona usuaria escribe `5-8`
-- **THEN** el sistema marca las páginas 5, 6, 7 y 8
+- **WHEN** the user enters `5-8`
+- **THEN** the system selects pages 5, 6, 7, and 8
 
-#### Scenario: Rango con la palabra «a»
+#### Scenario: Range using the word “to”
 
-- **WHEN** la persona usuaria escribe `1 a 3`
-- **THEN** el sistema marca las páginas 1, 2 y 3
+- **WHEN** the user enters `1 to 3`
+- **THEN** the system selects pages 1, 2, and 3
 
-#### Scenario: Rango descendente
+#### Scenario: Descending range
 
-- **WHEN** la persona usuaria escribe `8-6`
-- **THEN** el sistema marca las páginas 6, 7 y 8
+- **WHEN** the user enters `8-6`
+- **THEN** the system selects pages 6, 7, and 8
 
-### Requirement: Normalización de la selección
+### Requirement: Normalize the Selection
 
-El sistema SHALL eliminar duplicados, ordenar las páginas y SHALL reescribir la
-selección como rangos compactos separados por comas.
+The system SHALL remove duplicates, sort the pages, and SHALL rewrite the
+selection as compact ranges separated by commas.
 
-#### Scenario: Selección con duplicados
+#### Scenario: Selection with duplicates
 
-- **WHEN** la selección contiene las páginas 1, 2, 2 y 4
-- **THEN** el campo de texto muestra `1-2, 4`
+- **WHEN** the selection contains pages 1, 2, 2, and 4
+- **THEN** the text field displays `1-2, 4`
 
-#### Scenario: Selección actualizada desde las miniaturas
+#### Scenario: Selection updated from thumbnails
 
-- **WHEN** la persona usuaria marca las páginas 1, 2, 4 y 10 haciendo clic en sus miniaturas
-- **THEN** el campo de texto muestra `1-2, 4, 10`
+- **WHEN** the user selects pages 1, 2, 4, and 10 by clicking their thumbnails
+- **THEN** the text field displays `1-2, 4, 10`
 
-### Requirement: Validación de páginas inexistentes
+### Requirement: Validate Nonexistent Pages
 
-El sistema SHALL rechazar cualquier página menor que 1 o mayor que el total del
-documento, y SHALL indicar el límite real sin modificar la selección válida
-anterior.
+The system SHALL reject any page number below 1 or above the document total,
+and SHALL indicate the actual limit without changing the previous valid
+selection.
 
-#### Scenario: Página fuera del documento
+#### Scenario: Page outside the document
 
-- **WHEN** la persona usuaria escribe `99` en un PDF de 10 páginas
-- **THEN** el sistema muestra que la página 99 no existe y que el PDF tiene 10 páginas, y conserva la selección anterior
+- **WHEN** the user enters `99` in a ten-page PDF
+- **THEN** the system reports that page 99 does not exist and that the PDF has
+  10 pages, and preserves the previous selection
 
-#### Scenario: Página cero
+#### Scenario: Page zero
 
-- **WHEN** la persona usuaria escribe `0`
-- **THEN** el sistema muestra «Las páginas empiezan en 1.» y conserva la selección anterior
+- **WHEN** the user enters `0`
+- **THEN** the system displays “Page numbers start at 1” and preserves the
+  previous selection
 
-### Requirement: Validación de texto no reconocido
+### Requirement: Validate Unrecognized Text
 
-El sistema SHALL rechazar fragmentos que no sean números o rangos y SHALL
-mostrar un mensaje con el fragmento no entendido y un ejemplo de formato
-válido.
+The system SHALL reject fragments that are not numbers or ranges and SHALL
+display a message with the unrecognized fragment and an example of a valid
+format.
 
-#### Scenario: Texto inválido
+#### Scenario: Invalid text
 
-- **WHEN** la persona usuaria escribe `abc`
-- **THEN** el sistema muestra «No entiendo «abc». Usa números o rangos: 1, 3, 5-8.» y conserva la selección anterior
+- **WHEN** the user enters `abc`
+- **THEN** the system displays “I don't understand ‘abc’. Use numbers or
+  ranges: 1, 3, 5-8.” and preserves the previous selection
 
-#### Scenario: Rango incompleto
+#### Scenario: Incomplete range
 
-- **WHEN** la persona usuaria escribe `3-`
-- **THEN** el sistema muestra un error de formato y conserva la selección anterior
+- **WHEN** the user enters `3-`
+- **THEN** the system displays a format error and preserves the previous
+  selection
 
-### Requirement: Aplicación inmediata de la selección
+### Requirement: Apply the Selection Immediately
 
-El sistema SHALL aplicar al resultado la selección escrita tan pronto como el
-texto sea válido, sin exigir confirmación adicional.
+The system SHALL apply a valid text selection to the result as soon as it is
+entered, without requiring additional confirmation.
 
-#### Scenario: Edición del campo de páginas
+#### Scenario: Edit the page field
 
-- **WHEN** la persona usuaria cambia el texto de `1, 3` a `1, 3, 5`
-- **THEN** el resultado pasa a incluir la página 5 sin pulsar ningún botón
+- **WHEN** the user changes the text from `1, 3` to `1, 3, 5`
+- **THEN** the result includes page 5 without requiring a button press
 
-#### Scenario: Campo vacío
+#### Scenario: Empty field
 
-- **WHEN** la persona usuaria borra todo el contenido del campo
-- **THEN** el sistema deja de haber páginas marcadas
+- **WHEN** the user clears all text in the field
+- **THEN** no pages remain selected
 
-### Requirement: Acciones rápidas de selección
+### Requirement: Quick Selection Actions
 
-El sistema SHALL ofrecer acciones para marcar todas las páginas, no marcar
-ninguna o invertir la selección actual, y SHALL reflejar el cambio en el campo
-de texto y en el resultado.
+The system SHALL provide actions to select all pages, select none, or invert
+the current selection, and SHALL reflect the change in the text field and
+result.
 
-#### Scenario: Seleccionar todas
+#### Scenario: Select all
 
-- **WHEN** la persona usuaria pulsa «Todas»
-- **THEN** todas las páginas quedan marcadas y el campo muestra el rango completo
+- **WHEN** the user selects “All”
+- **THEN** all pages are selected and the field displays the full range
 
-#### Scenario: Invertir la selección
+#### Scenario: Invert the selection
 
-- **WHEN** la persona usuaria tiene marcadas las páginas 1 y 2 de un PDF de cuatro páginas y pulsa «Invertir»
-- **THEN** quedan marcadas las páginas 3 y 4
+- **WHEN** pages 1 and 2 of a four-page PDF are selected and the user selects
+  “Invert”
+- **THEN** pages 3 and 4 are selected
 
-### Requirement: Sincronización entre texto y miniaturas
+### Requirement: Synchronize Text and Thumbnails
 
-El sistema SHALL mantener una sola selección: marcar o desmarcar una miniatura
-SHALL actualizar el campo de texto, y editar el texto SHALL actualizar el estado
-visual de las miniaturas.
+The system SHALL maintain a single selection: selecting or deselecting a
+thumbnail SHALL update the text field, and editing the text SHALL update the
+visual state of the thumbnails.
 
-#### Scenario: Marcar una miniatura
+#### Scenario: Select a thumbnail
 
-- **WHEN** la persona usuaria pulsa la miniatura de la página 7
-- **THEN** la página 7 pasa a estar marcada y el campo de texto la incluye
+- **WHEN** the user selects the thumbnail for page 7
+- **THEN** page 7 becomes selected and is included in the text field
 
-#### Scenario: Corregir un error desde las miniaturas
+#### Scenario: Correct an error using thumbnails
 
-- **WHEN** hay un error de formato en el campo y la persona usuaria pulsa una miniatura
-- **THEN** el error desaparece y el campo muestra la nueva selección normalizada
+- **WHEN** the text field contains a format error and the user selects a
+  thumbnail
+- **THEN** the error disappears and the field displays the normalized selection

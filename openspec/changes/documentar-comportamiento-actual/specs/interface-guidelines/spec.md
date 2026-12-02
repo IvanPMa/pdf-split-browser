@@ -2,135 +2,176 @@
 
 ## Purpose
 
-Define una interfaz homogénea en español, comprensible, responsive y operable
-con teclado o lector de pantalla, con estados de carga, error y vacío claros.
+Define an understandable, responsive interface in Spanish and English that can
+be operated with a keyboard or screen reader, with clear loading, error, and
+empty states.
 
 ## ADDED Requirements
 
-### Requirement: Idioma y mensajes en español
+### Requirement: Bilingual Interface and Localized Messages
 
-El sistema SHALL presentar toda la interfaz, las ayudas y los errores en
-español, con mensajes que expliquen qué ocurrió y cómo continuar.
+The system SHALL offer the interface in Spanish and English, SHALL start in
+Spanish when no other language is specified, and SHALL allow users to switch
+between them with a visible and accessible `ES`/`EN` control. All visible text,
+help, error messages, and document metadata SHALL match the active language.
 
-#### Scenario: Error de archivo
+#### Scenario: File error
 
-- **WHEN** la persona usuaria intenta abrir un archivo que no es PDF
-- **THEN** el mensaje está en español e indica que debe elegir un documento `.pdf`
+- **WHEN** the user attempts to open a file that is not a PDF
+- **THEN** the message in the active language says to choose a `.pdf` document
 
-#### Scenario: Documento en español
+#### Scenario: Switch to English
 
-- **WHEN** se inspecciona el documento HTML de la aplicación
-- **THEN** declara el idioma español como idioma principal de la página
+- **WHEN** the user selects `EN`
+- **THEN** the entire interface switches to English without reloading the page
+  and `<html lang>` changes to `en`
 
-### Requirement: Diseño responsive
+#### Scenario: Switch to Spanish
 
-El sistema SHALL adaptar la distribución a escritorio, tableta y móvil, sin
-provocar desplazamiento horizontal y manteniendo utilizables todas las acciones.
+- **WHEN** the user selects `ES`
+- **THEN** the entire interface switches back to Spanish and
+  `<html lang>` changes to `es`
 
-#### Scenario: Pantalla de móvil
+#### Scenario: Language preserved in the URL
 
-- **WHEN** la aplicación se abre en una pantalla de 390 píxeles de ancho
-- **THEN** el editor se muestra en una sola columna y la cuadrícula usa dos miniaturas por fila
+- **WHEN** the user selects English and reloads the page
+- **THEN** the interface remains in English because the language is stored in
+  the URL and browser storage is not used
 
-#### Scenario: Pantalla de escritorio
+#### Scenario: Document metadata
 
-- **WHEN** la aplicación se abre en una pantalla ancha
-- **THEN** la selección de páginas y el resumen del resultado se muestran en paneles separados
+- **WHEN** the active language changes
+- **THEN** the page title and document description update to the corresponding
+  language
 
-### Requirement: Operación completa por teclado
+#### Scenario: Visible error when changing languages
 
-El sistema SHALL permitir alcanzar y activar todos los controles con el teclado,
-incluida la zona de carga, las miniaturas y los botones de acción.
+- **WHEN** a validation error is visible and the user changes the language
+- **THEN** the same error is displayed in the new language without losing the
+  selection state
 
-#### Scenario: Activar la zona de carga
+### Requirement: Responsive Design
 
-- **WHEN** la zona de carga tiene el foco y la persona usuaria pulsa `Enter` o `Espacio`
-- **THEN** se abre el selector de archivos
+The system SHALL adapt its layout to desktop, tablet, and mobile screens
+without causing horizontal scrolling and while keeping all actions usable.
 
-#### Scenario: Marcar una página con el teclado
+#### Scenario: Mobile screen
 
-- **WHEN** el foco está en una miniatura y la persona usuaria pulsa `Enter` o `Espacio`
-- **THEN** la página cambia su estado de selección
+- **WHEN** the application is opened on a 390-pixel-wide screen
+- **THEN** the editor uses a single column and the grid displays two thumbnails
+  per row
 
-### Requirement: Foco visible
+#### Scenario: Desktop screen
 
-El sistema SHALL mostrar un indicador de foco claro en todos los elementos
-interactivos y SHALL NOT eliminar el contorno de foco sin sustituirlo por otro
-visible.
+- **WHEN** the application is opened on a wide screen
+- **THEN** page selection and the result summary are displayed in separate
+  panels
 
-#### Scenario: Navegación con Tab
+### Requirement: Full Keyboard Operation
 
-- **WHEN** la persona usuaria recorre la interfaz con la tecla `Tab`
-- **THEN** cada control enfocado muestra un contorno visible y reconocible
+The system SHALL allow all controls to be reached and activated with a
+keyboard, including the upload area, thumbnails, and action buttons.
 
-### Requirement: Semántica y anuncios accesibles
+#### Scenario: Activate the upload area
 
-El sistema SHALL usar elementos semánticos y atributos accesibles para
-identificar el estado de selección, los errores, la carga y los cambios en el
-recuento de páginas.
+- **WHEN** the upload area has focus and the user presses `Enter` or `Space`
+- **THEN** the file picker opens
 
-#### Scenario: Error anunciado
+#### Scenario: Select a page with the keyboard
 
-- **WHEN** la selección escrita contiene un error
-- **THEN** el mensaje se marca como alerta y el campo se identifica como inválido para las tecnologías de asistencia
+- **WHEN** a thumbnail has focus and the user presses `Enter` or `Space`
+- **THEN** the page's selection state changes
 
-#### Scenario: Cambio en el recuento
+### Requirement: Visible Focus
 
-- **WHEN** cambia el número de páginas del resultado
-- **THEN** el nuevo recuento se anuncia de forma cortés sin robar el foco
+The system SHALL display a clear focus indicator on all interactive elements
+and SHALL NOT remove the focus outline without replacing it with another
+visible indicator.
 
-#### Scenario: Miniaturas seleccionables
+#### Scenario: Tab navigation
 
-- **WHEN** una miniatura está marcada
-- **THEN** expone su estado de selección mediante el atributo accesible correspondiente
+- **WHEN** the user navigates the interface with the `Tab` key
+- **THEN** each focused control displays a visible, recognizable outline
 
-### Requirement: Contraste y legibilidad
+### Requirement: Accessible Semantics and Announcements
 
-El sistema SHALL mantener un contraste de texto suficiente para lectura normal y
-SHALL NOT depender únicamente del color para indicar estados.
+The system SHALL use semantic elements and accessible attributes to identify
+selection state, errors, loading, and changes to the page count.
 
-#### Scenario: Auditoría de accesibilidad
+#### Scenario: Announced error
 
-- **WHEN** se audita la interfaz con una herramienta de accesibilidad
-- **THEN** no se detectan problemas de contraste en textos, ayudas ni etiquetas
+- **WHEN** the entered selection contains an error
+- **THEN** the message is marked as an alert and the field is identified as
+  invalid to assistive technologies
 
-#### Scenario: Página marcada
+#### Scenario: Page-count change
 
-- **WHEN** una página está marcada
-- **THEN** además del color, muestra un texto o icono que confirma el estado
+- **WHEN** the number of pages in the result changes
+- **THEN** the new count is announced politely without moving focus
 
-### Requirement: Movimiento reducido
+#### Scenario: Selectable thumbnails
 
-El sistema SHALL respetar la preferencia del sistema de reducir el movimiento y
-SHALL minimizar las animaciones en ese caso.
+- **WHEN** a thumbnail is selected
+- **THEN** its selection state is exposed through the corresponding accessible
+  attribute
 
-#### Scenario: Preferencia de movimiento reducido
+#### Scenario: Announced language selector
 
-- **WHEN** el sistema operativo indica que se prefiere reducir el movimiento
-- **THEN** las animaciones y transiciones se acortan y no se producen desplazamientos animados
+- **WHEN** assistive technology reaches the `ES`/`EN` control
+- **THEN** it announces that it is a language selector and which option is
+  active
 
-### Requirement: Estados de carga, vacío y error
+### Requirement: Contrast and Readability
 
-El sistema SHALL comunicar visualmente cuándo está trabajando, cuándo no hay
-resultado y cuándo una acción ha fallado, y SHALL deshabilitar las acciones que
-no pueden completarse.
+The system SHALL maintain sufficient text contrast for normal reading and
+SHALL NOT rely on color alone to indicate states.
 
-#### Scenario: Resultado vacío
+#### Scenario: Accessibility audit
 
-- **WHEN** la selección produciría un PDF sin páginas
-- **THEN** el panel muestra un estado vacío explicativo y los botones de descarga y vista previa quedan deshabilitados
+- **WHEN** the interface is audited with an accessibility tool
+- **THEN** no contrast issues are detected in text, help, or labels
 
-#### Scenario: Acción en curso
+#### Scenario: Selected page
 
-- **WHEN** se está generando o abriendo la vista previa
-- **THEN** el botón correspondiente muestra un indicador de progreso y evita acciones duplicadas
+- **WHEN** a page is selected
+- **THEN** a text label or icon confirms the state in addition to color
 
-### Requirement: Recursos visuales autocontenidos
+### Requirement: Reduced Motion
 
-El sistema SHALL usar iconos vectoriales incluidos en la aplicación y tipografías
-del sistema, sin fuentes de iconos ni tipografías remotas.
+The system SHALL respect the operating system's reduced-motion preference and
+SHALL minimize animations when it is enabled.
 
-#### Scenario: Carga de la interfaz
+#### Scenario: Reduced-motion preference
 
-- **WHEN** la aplicación se abre por primera vez
-- **THEN** los iconos y el texto se muestran sin solicitar fuentes ni recursos visuales externos
+- **WHEN** the operating system indicates a preference for reduced motion
+- **THEN** animations and transitions are shortened and animated scrolling does
+  not occur
+
+### Requirement: Loading, Empty, and Error States
+
+The system SHALL visually communicate when it is working, when there is no
+result, and when an action has failed, and SHALL disable actions that cannot
+be completed.
+
+#### Scenario: Empty result
+
+- **WHEN** the selection would produce a PDF with no pages
+- **THEN** the panel displays an explanatory empty state and the download and
+  preview buttons are disabled
+
+#### Scenario: Action in progress
+
+- **WHEN** the result is being generated or the preview is being opened
+- **THEN** the corresponding button displays a progress indicator and prevents
+  duplicate actions
+
+### Requirement: Self-Contained Visual Resources
+
+The system SHALL use vector icons included in the application and system fonts,
+without remote icon fonts or typefaces.
+
+#### Scenario: Interface load
+
+- **WHEN** the application is opened for the first time
+- **THEN** icons and text are displayed without requesting external fonts or
+  visual resources
