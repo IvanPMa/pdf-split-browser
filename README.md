@@ -81,11 +81,23 @@ npm run dev
 
 Open the URL shown by Vite (usually `http://localhost:5173`).
 
-To build and test the production version:
+To build and preview the production version:
 
 ```bash
 npm run build
 npm run preview
+```
+
+Run the unit tests separately:
+
+```bash
+npm test
+```
+
+Run the TypeScript check separately:
+
+```bash
+npm run typecheck
 ```
 
 The output goes to `dist/` and can be published on any static host.
@@ -104,39 +116,51 @@ The output goes to `dist/` and can be published on any static host.
 
 ```
 src/
-  App.tsx                 document loading and lifecycle
+  App.tsx                     document loading and lifecycle
+  App.test.tsx                document intake and lifecycle tests
+  main.tsx                    React entry point
+  types.ts                    shared document types
+  vite-env.d.ts               Vite client types
   components/
-    Editor.tsx            selection, result, and actions
-    PageGrid.tsx          selectable page grid
-    PageThumb.tsx         lazy thumbnail with cache
-    PreviewModal.tsx      final PDF viewer
-    Dropzone.tsx          drag-and-drop and file picker
-    icons.tsx             inline SVG icons
+    Editor.tsx                  selection, result, and actions
+    Editor.test.tsx             editor interaction tests
+    Dropzone.tsx                drag-and-drop and file picker
+    Dropzone.test.tsx           upload interaction tests
+    PageGrid.tsx                selectable page grid
+    PageThumb.tsx               lazy thumbnail with cache
+    PreviewModal.tsx            final PDF viewer
+    PreviewModal.test.tsx       dialog accessibility and navigation tests
+    icons.tsx                   inline SVG icons
   lib/
-    pageSpec.ts           parsing and formatting for "1, 3, 5-8"
-    pdf.ts                PDF building, download, and errors
-    pdfjs.ts              PDF.js, thumbnails, and rendering
+    pageSpec.ts                 parsing and formatting for "1, 3, 5-8"
+    pageSpec.test.ts            page range parsing tests
+    pdf.ts                      PDF building, download, and errors
+    pdf.test.ts                 PDF generation tests
+    pdfjs.ts                    PDF.js, thumbnails, and rendering
   i18n/
-    types.ts              supported language codes
-    messages.ts           bundled Spanish and English strings
-    context.ts            language context and shared types
-    LanguageProvider.tsx  active language, document metadata, and pluralization
-    useLanguage.ts        hook used by the interface components
+    types.ts                    supported language codes
+    messages.ts                 bundled Spanish and English strings
+    messages.test.ts            translation message tests
+    context.ts                  language context and shared types
+    LanguageProvider.tsx        active language, document metadata, and pluralization
+    LanguageProvider.test.tsx   language provider tests
+    useLanguage.ts              hook used by the interface components
+  test/
+    setup.ts                    shared Vitest setup
   styles/
-    main.scss             stylesheet entry point
-    _tokens.scss          design tokens and CSS custom properties
-    _mixins.scss          breakpoints, focus ring, truncation helpers
-    _base.scss            reset, typography, and app shell
-    _layout.scss          header, privacy pill, footer, and alerts
-    _landing.scss         hero, dropzone, and feature cards
-    _editor.scss          file bar and workspace panels
-    _selection.scss       page field, mode switch, and page grid
-    _result.scss          result panel, stats, and notices
-    _buttons.scss         buttons, icon buttons, and spinners
-    _modal.scss           final PDF preview dialog
-    _animations.scss      keyframes
-    _responsive.scss      breakpoint overrides
-  types.ts
+    main.scss                   stylesheet entry point
+    _tokens.scss                design tokens and CSS custom properties
+    _mixins.scss                breakpoints, focus ring, truncation helpers
+    _base.scss                  reset, typography, and app shell
+    _layout.scss                header, privacy pill, footer, and alerts
+    _landing.scss               hero, dropzone, and feature cards
+    _editor.scss                file bar and workspace panels
+    _selection.scss             page field, mode switch, and page grid
+    _result.scss                result panel, stats, and notices
+    _buttons.scss               buttons, icon buttons, and spinners
+    _modal.scss                 final PDF preview dialog
+    _animations.scss            keyframes
+    _responsive.scss             breakpoint overrides
 ```
 
 ## Technical details
@@ -145,6 +169,8 @@ src/
   recompressing them, preserving content and quality.
 - [`pdf.js`](https://mozilla.github.io/pdf.js/) renders thumbnails and the
   preview of the PDF that will be downloaded.
+- The editor and PDF.js are loaded when a PDF is opened, and `pdf-lib` is
+  loaded only when generating the output, keeping the initial bundle smaller.
 - Thumbnails are generated on demand with `IntersectionObserver` and cached in
   memory.
 - The final PDF is built when you preview or download it and is reused while the
