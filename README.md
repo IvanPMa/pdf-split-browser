@@ -1,153 +1,136 @@
 # PDF Split · local
 
-Divisor de PDF que funciona **por completo en el navegador**. Puedes extraer o
-quitar páginas de un documento y descargar el resultado sin que el archivo se
-suba a ningún servidor.
+A PDF splitter that runs **entirely in your browser**. Extract or remove pages
+from a document and download the result without the file ever being uploaded to
+a server.
 
 ![Stack](https://img.shields.io/badge/React-19-149eca) ![TypeScript](https://img.shields.io/badge/TypeScript-5.9-3178c6) ![Vite](https://img.shields.io/badge/Vite-7-646cff)
 
-## Funciones
+## Features
 
-- Añadir un PDF arrastrándolo o desde el selector de archivos.
-- Detectar automáticamente el número de páginas y mostrar miniaturas.
-- **Extraer** páginas: conserva solo las páginas marcadas.
-- **Quitar** páginas: elimina las páginas marcadas y mantiene el resto.
-- Selección por número y por rangos: `1`, `1, 3, 5`, `5-8`, `1 a 3`, `2; 7-9`.
-- Atajos para seleccionar todas, ninguna o invertir la selección.
-- Vista previa del **PDF final generado**, con navegación página a página.
-- Descarga del resultado con un nombre descriptivo.
-- Interfaz responsive, accesible y sin dependencias externas de red.
+- Add a PDF by dragging and dropping it or by using the file picker.
+- Automatically detect the page count and show page thumbnails.
+- **Extract** pages: keep only the selected pages.
+- **Remove** pages: delete the selected pages and keep the rest.
+- Select pages by number or range: `1`, `1, 3, 5`, `5-8`, `1 a 3`, `2; 7-9`.
+- Quick actions to select all, select none, or invert the selection.
+- Preview the **actual generated PDF**, with page-by-page navigation.
+- Download the result with a descriptive file name.
+- Responsive, accessible interface with no external network dependencies.
 
-## Privacidad: ¿dónde se guardan los PDFs?
+## Privacy: where are the PDFs stored?
 
-- **En ningún servidor.** No hay backend ni peticiones para procesar el documento.
-- El PDF se lee con la API `File` del navegador y se mantiene **en memoria RAM**
-  mientras la pestaña está abierta.
-- No se usa `localStorage`, `sessionStorage`, cookies ni IndexedDB.
-- Al cerrar el documento o recargar la página, no queda ninguna copia en la app.
-- La descarga se crea con un `Blob` local; el navegador la guarda donde tú elijas
-  (normalmente la carpeta de Descargas).
+- **Nowhere on a server.** There is no backend and no request that processes the
+  document.
+- The PDF is read with the browser's `File` API and kept **in memory** while the
+  tab is open.
+- No `localStorage`, `sessionStorage`, cookies, or IndexedDB are used.
+- Closing the document or reloading the page leaves no copy inside the app.
+- The download is created from a local `Blob`; the browser saves it wherever
+  you choose (usually the Downloads folder).
 
-> El único tráfico de red es el de los archivos estáticos de la propia aplicación
-> (HTML, CSS, JS y el worker de PDF.js).
+> The only network traffic is for the app's own static files: HTML, CSS,
+> JavaScript, and the bundled PDF.js worker.
 
-### ¿Y `localStorage`?
+## Free deployment on Netlify
 
-No es una buena opción para este caso:
+The app is 100% static, so it works on Netlify's free plan (or Cloudflare Pages,
+GitHub Pages, Vercel, etc.) with no backend, database, or serverless functions.
 
-- Solo admite texto y suele limitarse a unos 5-10 MB por origen.
-- Es síncrono y puede bloquear la interfaz.
-- Persiste en el dispositivo, lo que en un ordenador compartido deja los
-  documentos accesibles para la siguiente persona.
-- No sirve para compartir archivos entre dispositivos.
-
-Si en el futuro se quisiera recordar documentos entre visitas, la opción técnica
-sería **IndexedDB** (mayor capacidad y asíncrono), siempre con consentimiento
-explícito y un botón para borrar los datos. Para una herramienta pública y
-privada, lo más seguro es **no persistir nada**, como hace esta versión.
-
-## Despliegue gratuito en Netlify
-
-La app es 100 % estática, así que funciona en el plan gratuito de Netlify (o en
-Cloudflare Pages, GitHub Pages, Vercel, etc.) sin backend, base de datos ni
-funciones serverless.
-
-1. Compila el proyecto:
+1. Build the project:
 
    ```bash
    npm run build
    ```
 
-2. Opción rápida: arrastra la carpeta `dist/` a
+2. Quick option: drag the `dist/` folder to
    [app.netlify.com/drop](https://app.netlify.com/drop).
 
-3. Opción con repositorio: conecta el repositorio en Netlify. El archivo
-   `netlify.toml` ya define:
-   - Comando de build: `npm run build`
-   - Carpeta publicada: `dist`
+3. Repository option: connect the repository on Netlify. The included
+   `netlify.toml` already defines:
+   - Build command: `npm run build`
+   - Publish directory: `dist`
    - Node 22
-   - Cabeceras de seguridad y caché para los assets con hash
+   - Security headers and caching for hashed assets
 
-4. Netlify sirve la app por HTTPS y le asigna una URL. Puedes añadir un dominio
-   propio si quieres.
+4. Netlify serves the app over HTTPS and assigns it a URL. You can add a custom
+   domain if you want.
 
-**Qué consume el plan gratuito:** solo la descarga de los archivos estáticos de
-la app (unos 2,3 MB sin comprimir; el navegador los recibe comprimidos y los
-assets con hash quedan en caché). Los PDFs de las personas no pasan por Netlify,
-así que no consumen ancho de banda ni almacenamiento del hosting. Como
-referencia, el plan gratuito de Netlify suele incluir del orden de 100 GB de
-tráfico al mes, suficiente para decenas de miles de visitas; consulta los
-límites vigentes antes de lanzarlo.
+**What the free plan uses:** only the download of the app's static files (about
+2.3 MB uncompressed; the browser receives them compressed and hashed assets stay
+in cache). Users' PDFs never pass through Netlify, so they consume no hosting
+bandwidth or storage. For reference, Netlify's free plan typically includes
+around 100 GB of traffic per month, enough for tens of thousands of visits;
+check the current limits before launching.
 
-**Importante:** aunque Netlify no recibe los PDFs, como cualquier hosting
-registra metadatos técnicos de las visitas (IP, user-agent, etc.) en sus logs.
-Si añades analítica o cookies, deberás reflejarlo en una política de privacidad.
+**Note:** although Netlify never receives the PDFs, like any hosting provider it
+logs technical visit metadata (IP address, user agent, etc.). If you add
+analytics or cookies, you must reflect that in a privacy policy.
 
-## Desarrollo
+## Development
 
-Requiere Node.js 22 o superior.
+Requires Node.js 22 or newer.
 
 ```bash
 npm install
 npm run dev
 ```
 
-Abre la dirección que muestra Vite (normalmente `http://localhost:5173`).
+Open the URL shown by Vite (usually `http://localhost:5173`).
 
-Para compilar y probar la versión de producción:
+To build and test the production version:
 
 ```bash
 npm run build
 npm run preview
 ```
 
-El resultado queda en `dist/` y se puede publicar en cualquier hosting estático.
+The output goes to `dist/` and can be published on any static host.
 
-## Cómo se usa
+## How to use
 
-1. Añade un PDF.
-2. Elige **Extraer** o **Quitar**.
-3. Marca páginas en la cuadrícula o escríbelas en el campo
-   (por ejemplo `1, 3, 5-8`). La selección se aplica al escribir.
-4. Revisa las miniaturas del resultado o pulsa **Vista previa** para abrir el
-   PDF final completo.
-5. Pulsa **Descargar PDF**.
+1. Add a PDF.
+2. Choose **Extract** or **Remove**.
+3. Select pages in the grid or type them into the page field
+   (for example `1, 3, 5-8`). The selection is applied as you type.
+4. Review the result thumbnails or press **Preview** to open the complete final
+   PDF.
+5. Press **Download PDF**.
 
-## Estructura
+## Project structure
 
 ```
 src/
-  App.tsx                 carga y ciclo de vida del documento
+  App.tsx                 document loading and lifecycle
   components/
-    Editor.tsx            selección, resultado y acciones
-    PageGrid.tsx          cuadrícula de páginas seleccionables
-    PageThumb.tsx         miniatura perezosa con caché
-    PreviewModal.tsx      visor del PDF final
-    Dropzone.tsx          carga por arrastre o selector
-    icons.tsx             iconos SVG inline
+    Editor.tsx            selection, result, and actions
+    PageGrid.tsx          selectable page grid
+    PageThumb.tsx         lazy thumbnail with cache
+    PreviewModal.tsx      final PDF viewer
+    Dropzone.tsx          drag-and-drop and file picker
+    icons.tsx             inline SVG icons
   lib/
-    pageSpec.ts           parseo y formato de "1, 3, 5-8"
-    pdf.ts                construcción del PDF, descarga y errores
-    pdfjs.ts              PDF.js, miniaturas y renderizado
+    pageSpec.ts           parsing and formatting for "1, 3, 5-8"
+    pdf.ts                PDF building, download, and errors
+    pdfjs.ts              PDF.js, thumbnails, and rendering
   types.ts
 ```
 
-## Detalles técnicos
+## Technical details
 
-- [`pdf-lib`](https://pdf-lib.js.org/) copia las páginas originales sin
-  recomprimirlas, por lo que el contenido y la calidad se conservan.
-- [`pdf.js`](https://mozilla.github.io/pdf.js/) renderiza las miniaturas y la
-  vista previa del PDF que se va a descargar.
-- Las miniaturas se generan bajo demanda con `IntersectionObserver` y se
-  cachean en memoria.
-- El PDF final se construye en el momento de previsualizar o descargar y se
-  reutiliza mientras la selección no cambie.
+- [`pdf-lib`](https://pdf-lib.js.org/) copies the original pages without
+  recompressing them, preserving content and quality.
+- [`pdf.js`](https://mozilla.github.io/pdf.js/) renders thumbnails and the
+  preview of the PDF that will be downloaded.
+- Thumbnails are generated on demand with `IntersectionObserver` and cached in
+  memory.
+- The final PDF is built when you preview or download it and is reused while the
+  selection does not change.
 
-## Limitaciones
+## Limitations
 
-- Los PDF protegidos con contraseña no se pueden procesar; hay que quitarles la
-  protección antes.
-- Las páginas se conservan en su orden original. Esta versión no reordena ni
-  rota páginas.
-- Un PDF escaneado muy grande puede tardar en generar las miniaturas, ya que
-  todo el trabajo se hace en tu dispositivo.
+- Password-protected PDFs cannot be processed; remove the protection first.
+- Pages keep their original order. This version does not reorder or rotate
+  pages.
+- A very large scanned PDF may take a while to generate thumbnails, since all
+  the work happens on your device.
