@@ -1,13 +1,21 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import type { LoadedDoc, Mode } from '../types';
-import { formatPageSpec, parsePageSpec, setsEqual } from '../lib/pageSpec';
+import {
+  formatPageSpec,
+  parsePageSpec,
+  setsEqual,
+  type ParseError,
+} from '../lib/pageSpec';
 import {
   buildFileName,
   buildPdf,
-  describePdfError,
+  classifyPdfError,
   downloadPdf,
   formatFileSize,
+  type PdfError,
 } from '../lib/pdf';
+import { pdfErrorKey } from '../i18n/messages';
+import { useLanguage } from '../i18n/useLanguage';
 import { PageGrid } from './PageGrid';
 import { PageThumb } from './PageThumb';
 import { PreviewModal } from './PreviewModal';
@@ -25,6 +33,8 @@ import {
   XIcon,
 } from './icons';
 
+type Translate = ReturnType<typeof useLanguage>['t'];
+
 interface EditorProps {
   doc: LoadedDoc;
   onChangeFile: () => void;
@@ -36,17 +46,30 @@ interface PreviewState {
   fileName: string;
 }
 
-function pagesLabel(count: number): string {
-  return `${count} ${count === 1 ? 'página' : 'páginas'}`;
+function specErrorText(t: Translate, error: ParseError): string {
+  switch (error.code) {
+    case 'invalid-token':
+      return t('error.parse.invalidToken', { token: error.token });
+    case 'min-page':
+      return t('error.parse.minPage');
+    case 'out-of-range':
+      return t(
+        error.total === 1
+          ? 'error.parse.outOfRange.one'
+          : 'error.parse.outOfRange.other',
+        { page: error.page, total: error.total },
+      );
+  }
 }
 
 export function Editor({ doc, onChangeFile, onClose }: EditorProps) {
+  const { lang, t, pages } = useLanguage();
   const [mode, setMode] = useState<Mode>('extract');
   const [selected, setSelected] = useState<Set<number>>(() => new Set());
   const [spec, setSpec] = useState('');
-  const [specError, setSpecError] = useState<string | null>(null);
+  const [specError, setSpecError] = useState<ParseError | null>(null);
   const [busy, setBusy] = useState<'download' | 'preview' | null>(null);
-  const [actionError, setActionError] = useState<string | null>(null);
+  const [actionError, setActionError] = useState<PdfError | null>(null);
   const [preview, setPreview] = useState<PreviewState | null>(null);
 
   const resultCache = useRef<{ key: string; bytes: Uint8Array } | null>(null);
@@ -115,7 +138,7 @@ export function Editor({ doc, onChangeFile, onClose }: EditorProps) {
   };
 
   const resultName = () =>
-    buildFileName(doc.file.name, mode, resultPages, selected.size);
+    buildFileName(doc.file.name, mode, resultPages, selected.size, lang);
 
   const handleDownload = async () => {
     if (resultPages.length === 0 || busy) return;
@@ -125,7 +148,7 @@ export function Editor({ doc, onChangeFile, onClose }: EditorProps) {
       const bytes = await getResultBytes();
       downloadPdf(bytes, resultName());
     } catch (error) {
-      setActionError(describePdfError(error));
+      setActionError(classifyPdfError(error));
     } finally {
       setBusy(null);
     }
@@ -139,7 +162,7 @@ export function Editor({ doc, onChangeFile, onClose }: EditorProps) {
       const bytes = await getResultBytes();
       setPreview({ bytes, fileName: resultName() });
     } catch (error) {
-      setActionError(describePdfError(error));
+      setActionError(classifyPdfError(error));
     } finally {
       setBusy(null);
     }
@@ -159,8 +182,8 @@ export function Editor({ doc, onChangeFile, onClose }: EditorProps) {
           <div className="filebar-text">
             <strong title={doc.file.name}>{doc.file.name}</strong>
             <span>
-              {pagesLabel(doc.pageCount)} · {formatFileSize(doc.file.size)} · 100 %
-              local
+              {pages(doc.pageCount)} · {formatFileSize(doc.file.size)} ·{' '}
+              {t('editor.local')}
             </span>
           </div>
         </div>
@@ -172,7 +195,7 @@ export function Editor({ doc, onChangeFile, onClose }: EditorProps) {
             onClick={onChangeFile}
           >
             <UploadIcon size={16} />
-            Cambiar PDF
+            {t('editor.changePdf')}
           </button>
           <button
             type="button"
@@ -180,7 +203,7 @@ export function Editor({ doc, onChangeFile, onClose }: EditorProps) {
             onClick={onClose}
           >
             <XIcon size={16} />
-            Cerrar
+            {t('editor.close')}
           </button>
         </div>
       </div>
@@ -189,15 +212,20 @@ export function Editor({ doc, onChangeFile, onClose }: EditorProps) {
         <section className="panel pages-panel" aria-labelledby="pages-heading">
           <div className="panel-head">
             <div>
-              <h2 id="pages-heading">Selecciona las páginas</h2>
+              <h2 id="pages-heading">{t('editor.heading')}</h2>
               <p>
                 {removeMode
-                  ? 'Marca las páginas que quieres eliminar del PDF final.'
-                  : 'Marca las páginas que quieres conservar en el PDF final.'}
+                  ? t('editor.subRemove')
+                  : t('editor.subExtract')}
               </p>
             </div>
 
-            <div className="segmented" data-mode={mode} role="group" aria-label="Acción">
+            <div
+              className="segmented"
+              data-mode={mode}
+              role="group"
+              aria-label={t('editor.modeGroup')}
+            >
               <button
                 type="button"
                 className={mode === 'extract' ? 'is-active' : ''}
@@ -205,7 +233,7 @@ export function Editor({ doc, onChangeFile, onClose }: EditorProps) {
                 onClick={() => setMode('extract')}
               >
                 <LayersIcon size={16} />
-                Extraer
+                {t('editor.extract')}
               </button>
               <button
                 type="button"
@@ -214,7 +242,7 @@ export function Editor({ doc, onChangeFile, onClose }: EditorProps) {
                 onClick={() => setMode('remove')}
               >
                 <ScissorsIcon size={16} />
-                Quitar
+                {t('editor.remove')}
               </button>
             </div>
           </div>
@@ -222,7 +250,7 @@ export function Editor({ doc, onChangeFile, onClose }: EditorProps) {
           <div className="selection-tools">
             <div className="spec-field">
               <label className="field-label" htmlFor={specId}>
-                Páginas por número
+                {t('editor.specLabel')}
               </label>
               <input
                 id={specId}
@@ -230,7 +258,7 @@ export function Editor({ doc, onChangeFile, onClose }: EditorProps) {
                 type="text"
                 value={spec}
                 onChange={(event) => setSpec(event.target.value)}
-                placeholder="Ej. 1, 3, 5-8"
+                placeholder={t('editor.specPlaceholder')}
                 inputMode="text"
                 autoComplete="off"
                 spellCheck={false}
@@ -245,24 +273,28 @@ export function Editor({ doc, onChangeFile, onClose }: EditorProps) {
                 {specError ? (
                   <>
                     <AlertIcon size={14} />
-                    {specError}
+                    {specErrorText(t, specError)}
                   </>
                 ) : (
-                  'Acepta 1, 3, 5-8 o 1 a 3. Se aplica al escribir.'
+                  t('editor.specHint')
                 )}
               </p>
             </div>
 
-            <div className="quick-actions" role="group" aria-label="Selección rápida">
+            <div
+              className="quick-actions"
+              role="group"
+              aria-label={t('editor.quickGroup')}
+            >
               <button type="button" className="chip" onClick={selectAll}>
-                Todas
+                {t('editor.all')}
               </button>
               <button type="button" className="chip" onClick={selectNone}>
-                Ninguna
+                {t('editor.none')}
               </button>
               <button type="button" className="chip" onClick={invertSelection}>
                 <SwapIcon size={14} />
-                Invertir
+                {t('editor.invert')}
               </button>
             </div>
           </div>
@@ -280,18 +312,18 @@ export function Editor({ doc, onChangeFile, onClose }: EditorProps) {
         <aside className="panel result-panel" aria-labelledby="result-heading">
           <div className="result-header">
             <div>
-              <span className="eyebrow">Resultado</span>
-              <h2 id="result-heading">PDF final</h2>
+              <span className="eyebrow">{t('editor.eyebrow')}</span>
+              <h2 id="result-heading">{t('editor.resultTitle')}</h2>
             </div>
             <span className="count-badge" aria-live="polite">
-              {pagesLabel(resultPages.length)}
+              {pages(resultPages.length)}
             </span>
           </div>
 
           <p className="result-description">
             {removeMode
-              ? 'Las páginas marcadas se eliminarán. El resto se mantiene tal cual.'
-              : 'Solo las páginas marcadas formarán el nuevo documento.'}
+              ? t('editor.resultRemoveDesc')
+              : t('editor.resultExtractDesc')}
           </p>
 
           <div className={`result-preview${resultEmpty ? ' is-empty' : ''}`}>
@@ -302,22 +334,25 @@ export function Editor({ doc, onChangeFile, onClose }: EditorProps) {
                 </span>
                 <strong>
                   {removeMode
-                    ? 'El PDF quedaría vacío'
-                    : 'Aún no hay páginas elegidas'}
+                    ? t('editor.emptyRemoveTitle')
+                    : t('editor.emptyExtractTitle')}
                 </strong>
                 <span>
                   {removeMode
-                    ? 'Deja al menos una página sin marcar para poder descargar.'
-                    : 'Toca una miniatura o escribe los números de página.'}
+                    ? t('editor.emptyRemoveText')
+                    : t('editor.emptyExtractText')}
                 </span>
               </div>
             ) : (
-              <div className="result-strip" aria-label="Miniaturas del PDF final">
+              <div className="result-strip" aria-label={t('editor.stripLabel')}>
                 {resultPages.slice(0, 60).map((page, index) => (
                   <figure
                     key={page}
                     className="result-page"
-                    title={`Página ${index + 1} del resultado · original ${page}`}
+                    title={t('editor.resultPageTitle', {
+                      index: index + 1,
+                      page,
+                    })}
                   >
                     <PageThumb
                       pdf={doc.pdf}
@@ -338,30 +373,29 @@ export function Editor({ doc, onChangeFile, onClose }: EditorProps) {
 
           <dl className="result-stats">
             <div className="result-stat">
-              <dt>Seleccionadas</dt>
+              <dt>{t('editor.statsSelected')}</dt>
               <dd>{selected.size}</dd>
             </div>
             <div className="result-stat">
-              <dt>{removeMode ? 'Se quitan' : 'Se conservan'}</dt>
+              <dt>
+                {removeMode ? t('editor.statsRemoved') : t('editor.statsKept')}
+              </dt>
               <dd>{removeMode ? selected.size : resultPages.length}</dd>
             </div>
             <div className="result-stat result-stat--total">
-              <dt>PDF final</dt>
-              <dd>{pagesLabel(resultPages.length)}</dd>
+              <dt>{t('editor.statsFinal')}</dt>
+              <dd>{pages(resultPages.length)}</dd>
             </div>
           </dl>
 
           {removeMode && selected.size === 0 && (
-            <p className="notice notice--info">
-              Todavía no has marcado páginas: el PDF final será idéntico al
-              original.
-            </p>
+            <p className="notice notice--info">{t('editor.noticeNoRemoval')}</p>
           )}
 
           {actionError && (
             <p className="notice notice--error" role="alert">
               <AlertIcon size={16} />
-              {actionError}
+              {t(pdfErrorKey(actionError))}
             </p>
           )}
 
@@ -377,7 +411,9 @@ export function Editor({ doc, onChangeFile, onClose }: EditorProps) {
               ) : (
                 <DownloadIcon size={18} />
               )}
-              {busy === 'download' ? 'Generando…' : 'Descargar PDF'}
+              {busy === 'download'
+                ? t('editor.downloading')
+                : t('editor.download')}
             </button>
 
             <button
@@ -391,13 +427,15 @@ export function Editor({ doc, onChangeFile, onClose }: EditorProps) {
               ) : (
                 <EyeIcon size={18} />
               )}
-              {busy === 'preview' ? 'Preparando…' : 'Vista previa'}
+              {busy === 'preview'
+                ? t('editor.preparing')
+                : t('editor.preview')}
             </button>
           </div>
 
           <p className="privacy-note">
             <ShieldIcon size={15} />
-            Se genera en tu equipo. Nada se sube ni se guarda en ningún servidor.
+            {t('editor.privacyNote')}
           </p>
         </aside>
       </div>

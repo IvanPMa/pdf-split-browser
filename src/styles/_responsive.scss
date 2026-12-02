@@ -54,9 +54,12 @@
     flex-wrap: wrap;
   }
 
-  .privacy-pill {
-    order: 3;
+  .topbar-actions {
     width: 100%;
+  }
+
+  .privacy-pill {
+    flex: 1;
     justify-content: center;
   }
 

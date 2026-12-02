@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react';
+import { useLanguage } from '../i18n/useLanguage';
 import { LockIcon, UploadIcon } from './icons';
 
 interface DropzoneProps {
@@ -7,6 +8,7 @@ interface DropzoneProps {
 }
 
 export function Dropzone({ onFile, loading }: DropzoneProps) {
+  const { t } = useLanguage();
   const inputRef = useRef<HTMLInputElement>(null);
   const dragDepth = useRef(0);
   const [dragging, setDragging] = useState(false);
@@ -22,7 +24,7 @@ export function Dropzone({ onFile, loading }: DropzoneProps) {
       }`}
       role="button"
       tabIndex={loading ? -1 : 0}
-      aria-label="Añadir un documento PDF"
+      aria-label={t('dropzone.addLabel')}
       aria-busy={loading}
       onClick={openPicker}
       onKeyDown={(event) => {
@@ -67,21 +69,22 @@ export function Dropzone({ onFile, loading }: DropzoneProps) {
       {loading ? (
         <>
           <span className="spinner spinner--large" aria-hidden="true" />
-          <p className="dropzone-title">Leyendo el PDF…</p>
-          <p className="dropzone-sub">Preparando la vista previa en tu equipo.</p>
+          <p className="dropzone-title">{t('dropzone.loadingTitle')}</p>
+          <p className="dropzone-sub">{t('dropzone.loadingSub')}</p>
         </>
       ) : (
         <>
           <span className="dropzone-icon" aria-hidden="true">
             <UploadIcon size={26} />
           </span>
-          <p className="dropzone-title">Arrastra tu PDF aquí</p>
+          <p className="dropzone-title">{t('dropzone.title')}</p>
           <p className="dropzone-sub">
-            o <span className="dropzone-link">selecciona un archivo</span>
+            {t('dropzone.subPrefix')}
+            <span className="dropzone-link">{t('dropzone.subLink')}</span>
           </p>
           <p className="dropzone-note">
             <LockIcon size={14} />
-            Se abre y procesa en tu navegador. Nunca se sube.
+            {t('dropzone.note')}
           </p>
         </>
       )}

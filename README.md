@@ -12,10 +12,13 @@ a server.
 - Automatically detect the page count and show page thumbnails.
 - **Extract** pages: keep only the selected pages.
 - **Remove** pages: delete the selected pages and keep the rest.
-- Select pages by number or range: `1`, `1, 3, 5`, `5-8`, `1 a 3`, `2; 7-9`.
+- Select pages by number or range: `1`, `1, 3, 5`, `5-8`, `1 a 3`, `1 to 3`,
+  `2; 7-9`.
 - Quick actions to select all, select none, or invert the selection.
 - Preview the **actual generated PDF**, with page-by-page navigation.
 - Download the result with a descriptive file name.
+- Switch the interface between Spanish and English with the ES/EN control. The
+  choice is kept in the URL (`?lang=en`) and in memory, not in storage.
 - Responsive, accessible interface with no external network dependencies.
 
 ## Privacy: where are the PDFs stored?
@@ -113,6 +116,12 @@ src/
     pageSpec.ts           parsing and formatting for "1, 3, 5-8"
     pdf.ts                PDF building, download, and errors
     pdfjs.ts              PDF.js, thumbnails, and rendering
+  i18n/
+    types.ts              supported language codes
+    messages.ts           bundled Spanish and English strings
+    context.ts            language context and shared types
+    LanguageProvider.tsx  active language, document metadata, and pluralization
+    useLanguage.ts        hook used by the interface components
   styles/
     main.scss             stylesheet entry point
     _tokens.scss          design tokens and CSS custom properties
@@ -143,6 +152,9 @@ src/
 - Styles use SCSS with one entry point, partials by responsibility, CSS custom
   properties for runtime tokens, and Sass variables/mixins for breakpoints and
   repeated helpers. No `@import` or deep selector nesting is used.
+- Spanish and English strings are bundled at build time. The language switch
+  never calls a translation API at runtime, so the app still works offline and
+  no text leaves the browser.
 
 ## Limitations
 

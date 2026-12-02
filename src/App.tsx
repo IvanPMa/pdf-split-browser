@@ -2,7 +2,9 @@ import { useCallback, useRef, useState } from 'react';
 import type { PDFDocumentProxy } from 'pdfjs-dist';
 import type { LoadedDoc } from './types';
 import { clearThumbnailCache, openPdf } from './lib/pdfjs';
-import { describePdfError } from './lib/pdf';
+import { classifyPdfError, type PdfError } from './lib/pdf';
+import { pdfErrorKey, type MessageKey } from './i18n/messages';
+import { useLanguage } from './i18n/useLanguage';
 import { Dropzone } from './components/Dropzone';
 import { Editor } from './components/Editor';
 import {
@@ -15,10 +17,34 @@ import {
   ZapIcon,
 } from './components/icons';
 
+type LoadError =
+  | { kind: 'not-pdf' }
+  | { kind: 'empty' }
+  | { kind: 'invalid-header' }
+  | { kind: 'no-pages' }
+  | { kind: 'pdf'; code: PdfError };
+
+const localErrorKeys = {
+  'not-pdf': 'error.notPdf',
+  empty: 'error.empty',
+  'invalid-header': 'error.invalidHeader',
+  'no-pages': 'error.noPages',
+} as const satisfies Record<Exclude<LoadError['kind'], 'pdf'>, MessageKey>;
+
+function loadErrorText(
+  t: (key: MessageKey) => string,
+  error: LoadError,
+): string {
+  return error.kind === 'pdf'
+    ? t(pdfErrorKey(error.code))
+    : t(localErrorKeys[error.kind]);
+}
+
 export default function App() {
+  const { lang, setLang, t } = useLanguage();
   const [doc, setDoc] = useState<LoadedDoc | null>(null);
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<LoadError | null>(null);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const activePdfRef = useRef<PDFDocumentProxy | null>(null);
@@ -33,7 +59,7 @@ export default function App() {
         file.type === 'application/pdf' || /\.pdf$/i.test(file.name);
 
       if (!looksLikePdf) {
-        setError('Solo se admiten archivos PDF. Elige un documento .pdf.');
+        setError({ kind: 'not-pdf' });
         return;
       }
 
@@ -43,7 +69,7 @@ export default function App() {
         const bytes = new Uint8Array(await file.arrayBuffer());
 
         if (bytes.length < 5) {
-          setError('El archivo está vacío o no es un PDF válido.');
+          setError({ kind: 'empty' });
           return;
         }
 
@@ -51,7 +77,7 @@ export default function App() {
           bytes.subarray(0, Math.min(1024, bytes.length)),
         );
         if (!header.includes('%PDF-')) {
-          setError('El archivo no parece un PDF válido. Prueba con otro.');
+          setError({ kind: 'invalid-header' });
           return;
         }
 
@@ -59,7 +85,7 @@ export default function App() {
 
         if (pdf.numPages < 1) {
           void pdf.destroy();
-          setError('El PDF no contiene páginas.');
+          setError({ kind: 'no-pages' });
           return;
         }
 
@@ -78,7 +104,7 @@ export default function App() {
         // Libera el documento anterior una vez cargado el nuevo.
         if (previousPdf) void previousPdf.destroy();
       } catch (loadError) {
-        setError(describePdfError(loadError));
+        setError({ kind: 'pdf', code: classifyPdfError(loadError) });
       } finally {
         setLoading(false);
       }
@@ -113,9 +139,40 @@ export default function App() {
           </span>
         </div>
 
-        <div className="privacy-pill">
-          <ShieldIcon size={15} />
-          100 % local · nada sale de tu navegador
+        <div className="topbar-actions">
+          <div className="privacy-pill">
+            <ShieldIcon size={15} />
+            {t('app.privacyPill')}
+          </div>
+
+          <div
+            className="lang-switch"
+            role="group"
+            aria-label={t('language.label')}
+          >
+            <button
+              type="button"
+              lang="es"
+              className={lang === 'es' ? 'is-active' : undefined}
+              aria-pressed={lang === 'es'}
+              aria-label={t('language.spanish')}
+              title={t('language.spanish')}
+              onClick={() => setLang('es')}
+            >
+              ES
+            </button>
+            <button
+              type="button"
+              lang="en"
+              className={lang === 'en' ? 'is-active' : undefined}
+              aria-pressed={lang === 'en'}
+              aria-label={t('language.english')}
+              title={t('language.english')}
+              onClick={() => setLang('en')}
+            >
+              EN
+            </button>
+          </div>
         </div>
       </header>
 
@@ -123,12 +180,12 @@ export default function App() {
         {error && (
           <div className="alert" role="alert">
             <AlertIcon size={18} />
-            <span>{error}</span>
+            <span>{loadErrorText(t, error)}</span>
             <button
               type="button"
               className="icon-button icon-button--small"
               onClick={() => setError(null)}
-              aria-label="Cerrar aviso"
+              aria-label={t('app.closeAlert')}
             >
               <XIcon size={16} />
             </button>
@@ -147,18 +204,14 @@ export default function App() {
             <section className="hero">
               <span className="hero-badge">
                 <LockIcon size={14} />
-                Sin subidas · sin cuentas · sin límites
+                {t('app.heroBadge')}
               </span>
               <h1>
-                Divide tus PDF.
+                {t('app.heroTitleLead')}
                 <br />
-                <span className="gradient-text">Sin subirlos a nadie.</span>
+                <span className="gradient-text">{t('app.heroTitleAccent')}</span>
               </h1>
-              <p className="hero-text">
-                Añade un documento, elige las páginas que quieres conservar o
-                eliminar y descarga el resultado. Todo ocurre en tu equipo: el
-                archivo nunca viaja a un servidor.
-              </p>
+              <p className="hero-text">{t('app.heroText')}</p>
             </section>
 
             <Dropzone onFile={loadFile} loading={loading} />
@@ -168,33 +221,24 @@ export default function App() {
                 <span className="feature-icon">
                   <LockIcon size={20} />
                 </span>
-                <h3>Privado por diseño</h3>
-                <p>
-                  Sin servidores ni subidas. Tus documentos no salen de tu
-                  navegador en ningún momento.
-                </p>
+                <h3>{t('app.featurePrivacyTitle')}</h3>
+                <p>{t('app.featurePrivacyText')}</p>
               </article>
 
               <article className="feature">
                 <span className="feature-icon">
                   <ZapIcon size={20} />
                 </span>
-                <h3>Instantáneo</h3>
-                <p>
-                  El procesado usa la potencia de tu propio equipo, sin colas ni
-                  esperas.
-                </p>
+                <h3>{t('app.featureSpeedTitle')}</h3>
+                <p>{t('app.featureSpeedText')}</p>
               </article>
 
               <article className="feature">
                 <span className="feature-icon">
                   <LayersIcon size={20} />
                 </span>
-                <h3>Control total</h3>
-                <p>
-                  Quita o extrae páginas por número o rango y revisa el resultado
-                  antes de descargarlo.
-                </p>
+                <h3>{t('app.featureControlTitle')}</h3>
+                <p>{t('app.featureControlText')}</p>
               </article>
             </div>
           </div>
@@ -203,10 +247,7 @@ export default function App() {
 
       <footer className="footer">
         <LockIcon size={14} />
-        <span>
-          Procesado con pdf-lib y PDF.js en tu navegador · sin cuentas, sin
-          cookies, sin subidas
-        </span>
+        <span>{t('app.footer')}</span>
       </footer>
 
       <input

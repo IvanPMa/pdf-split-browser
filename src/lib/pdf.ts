@@ -1,4 +1,5 @@
 import { PDFDocument } from 'pdf-lib';
+import type { Lang } from '../i18n/types';
 
 /**
  * Crea un PDF nuevo con las páginas indicadas (1-based), conservando
@@ -30,19 +31,18 @@ export async function buildPdf(
   return output.save();
 }
 
-export function describePdfError(error: unknown): string {
+export type PdfError = 'password' | 'invalid' | 'memory' | 'generic';
+
+/** Clasifica el fallo para que la interfaz lo traduzca en el idioma activo. */
+export function classifyPdfError(error: unknown): PdfError {
   const message = error instanceof Error ? error.message : String(error);
 
-  if (/encrypt|password/i.test(message)) {
-    return 'Este PDF está protegido con contraseña. Quita la protección y vuelve a intentarlo.';
-  }
+  if (/encrypt|password/i.test(message)) return 'password';
   if (/not a pdf|invalid pdf|header|firma|parsing|malformed/i.test(message)) {
-    return 'El archivo no parece un PDF válido o está dañado.';
+    return 'invalid';
   }
-  if (/memory|allocation/i.test(message)) {
-    return 'El PDF es demasiado grande para procesarlo en este dispositivo.';
-  }
-  return 'No se pudo procesar este PDF. Prueba con otro archivo.';
+  if (/memory|allocation/i.test(message)) return 'memory';
+  return 'generic';
 }
 
 export function buildFileName(
@@ -50,18 +50,26 @@ export function buildFileName(
   mode: 'extract' | 'remove',
   resultPages: number[],
   removedCount: number,
+  lang: Lang,
 ): string {
-  const base = originalName.replace(/\.pdf$/i, '').trim() || 'documento';
+  const base =
+    originalName.replace(/\.pdf$/i, '').trim() ||
+    (lang === 'en' ? 'document' : 'documento');
 
   if (mode === 'remove') {
-    return `${base}-sin-${removedCount}-${removedCount === 1 ? 'pagina' : 'paginas'}.pdf`;
+    const suffix =
+      lang === 'en'
+        ? `without-${removedCount}-${removedCount === 1 ? 'page' : 'pages'}`
+        : `sin-${removedCount}-${removedCount === 1 ? 'pagina' : 'paginas'}`;
+    return `${base}-${suffix}.pdf`;
   }
 
   const label = formatCompact(resultPages);
   if (resultPages.length > 0 && label.length <= 48) {
-    return `${base}-paginas-${label}.pdf`;
+    const pagesWord = lang === 'en' ? 'pages' : 'paginas';
+    return `${base}-${pagesWord}-${label}.pdf`;
   }
-  return `${base}-extraido.pdf`;
+  return `${base}-${lang === 'en' ? 'extracted' : 'extraido'}.pdf`;
 }
 
 function formatCompact(pages: number[]): string {

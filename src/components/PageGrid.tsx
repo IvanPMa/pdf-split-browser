@@ -1,5 +1,6 @@
 import type { PDFDocumentProxy } from '../lib/pdfjs';
 import type { Mode } from '../types';
+import { useLanguage } from '../i18n/useLanguage';
 import { CheckIcon, MinusIcon } from './icons';
 import { PageThumb } from './PageThumb';
 
@@ -20,6 +21,8 @@ export function PageGrid({
   mode,
   onToggle,
 }: PageGridProps) {
+  const { t } = useLanguage();
+
   return (
     <div className="pages-grid" data-mode={mode}>
       {Array.from({ length: pageCount }, (_, index) => index + 1).map((page) => {
@@ -31,14 +34,18 @@ export function PageGrid({
             className="page-card"
             aria-pressed={isSelected}
             onClick={() => onToggle(page)}
-            title={`Página ${page}`}
+            title={t('editor.pageLabel', { page })}
           >
             <PageThumb pdf={pdf} docKey={docKey} pageNumber={page} />
             <span className="page-card-meta">
-              <span className="page-number">Página {page}</span>
+              <span className="page-number">
+                {t('editor.pageLabel', { page })}
+              </span>
               {isSelected && (
                 <span className="page-state">
-                  {mode === 'extract' ? 'Conservar' : 'Quitar'}
+                  {mode === 'extract'
+                    ? t('editor.stateKeep')
+                    : t('editor.stateRemove')}
                 </span>
               )}
             </span>

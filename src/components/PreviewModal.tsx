@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import type { PDFDocumentProxy, RenderTask } from '../lib/pdfjs';
 import { openPdf } from '../lib/pdfjs';
-import { describePdfError, downloadPdf } from '../lib/pdf';
+import { classifyPdfError, downloadPdf, type PdfError } from '../lib/pdf';
+import { pdfErrorKey } from '../i18n/messages';
+import { useLanguage } from '../i18n/useLanguage';
 import {
   AlertIcon,
   ArrowLeftIcon,
@@ -18,10 +20,11 @@ interface PreviewModalProps {
 }
 
 export function PreviewModal({ bytes, fileName, onClose }: PreviewModalProps) {
+  const { t } = useLanguage();
   const [pdf, setPdf] = useState<PDFDocumentProxy | null>(null);
   const [pageNumber, setPageNumber] = useState(1);
-  const [loadError, setLoadError] = useState<string | null>(null);
-  const [renderError, setRenderError] = useState<string | null>(null);
+  const [loadError, setLoadError] = useState<PdfError | null>(null);
+  const [renderError, setRenderError] = useState(false);
   const [rendering, setRendering] = useState(true);
   const [stageSize, setStageSize] = useState({ width: 0, height: 0 });
 
@@ -41,7 +44,7 @@ export function PreviewModal({ bytes, fileName, onClose }: PreviewModalProps) {
     setPdf(null);
     setPageNumber(1);
     setLoadError(null);
-    setRenderError(null);
+    setRenderError(false);
 
     openPdf(bytes)
       .then((document) => {
@@ -53,7 +56,7 @@ export function PreviewModal({ bytes, fileName, onClose }: PreviewModalProps) {
         setPdf(document);
       })
       .catch((error: unknown) => {
-        if (alive) setLoadError(describePdfError(error));
+        if (alive) setLoadError(classifyPdfError(error));
       });
 
     return () => {
@@ -147,7 +150,7 @@ export function PreviewModal({ bytes, fileName, onClose }: PreviewModalProps) {
 
     const render = async () => {
       setRendering(true);
-      setRenderError(null);
+      setRenderError(false);
 
       try {
         const page = await pdf.getPage(pageNumber);
@@ -160,7 +163,7 @@ export function PreviewModal({ bytes, fileName, onClose }: PreviewModalProps) {
         const viewport = page.getViewport({ scale });
         const context = canvas.getContext('2d');
 
-        if (!context) throw new Error('Canvas no disponible.');
+        if (!context) throw new Error('Canvas unavailable.');
 
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
         canvas.width = Math.floor(viewport.width * dpr);
@@ -183,7 +186,7 @@ export function PreviewModal({ bytes, fileName, onClose }: PreviewModalProps) {
       } catch (error) {
         const name = (error as { name?: string } | null)?.name;
         if (!cancelled && name !== 'RenderingCancelledException') {
-          setRenderError('No se pudo mostrar esta página.');
+          setRenderError(true);
           setRendering(false);
         }
       }
@@ -213,7 +216,7 @@ export function PreviewModal({ bytes, fileName, onClose }: PreviewModalProps) {
         className="preview-modal"
         role="dialog"
         aria-modal="true"
-        aria-label="Vista previa del PDF final"
+        aria-label={t('preview.dialogLabel')}
       >
         <header className="modal-header">
           <div className="modal-heading">
@@ -221,7 +224,7 @@ export function PreviewModal({ bytes, fileName, onClose }: PreviewModalProps) {
               <FilePdfIcon size={20} />
             </span>
             <div className="modal-heading-text">
-              <strong>Vista previa del PDF final</strong>
+              <strong>{t('preview.title')}</strong>
               <span title={fileName}>{fileName}</span>
             </div>
           </div>
@@ -233,14 +236,14 @@ export function PreviewModal({ bytes, fileName, onClose }: PreviewModalProps) {
               onClick={() => downloadPdf(bytes, fileName)}
             >
               <DownloadIcon size={16} />
-              Descargar
+              {t('preview.download')}
             </button>
             <button
               ref={closeButtonRef}
               type="button"
               className="icon-button"
               onClick={onClose}
-              aria-label="Cerrar vista previa"
+              aria-label={t('preview.close')}
             >
               <XIcon size={20} />
             </button>
@@ -253,20 +256,20 @@ export function PreviewModal({ bytes, fileName, onClose }: PreviewModalProps) {
             className={`modal-canvas${
               rendering || hasError ? ' is-hidden' : ''
             }`}
-            aria-label={`Página ${pageNumber} del PDF final`}
+            aria-label={t('preview.canvasLabel', { page: pageNumber })}
           />
 
-          {hasError ? (
+          {loadError ? (
             <div className="modal-message" role="alert">
               <AlertIcon size={26} />
-              <strong>No se pudo abrir la vista previa</strong>
-              <p>{loadError}</p>
+              <strong>{t('preview.errorTitle')}</strong>
+              <p>{t(pdfErrorKey(loadError))}</p>
             </div>
           ) : (
             rendering && (
               <div className="modal-loading" aria-live="polite">
                 <span className="spinner spinner--large" aria-hidden="true" />
-                <span>Preparando la página…</span>
+                <span>{t('preview.loading')}</span>
               </div>
             )
           )}
@@ -274,7 +277,7 @@ export function PreviewModal({ bytes, fileName, onClose }: PreviewModalProps) {
           {renderError && !hasError && (
             <div className="modal-message" role="alert">
               <AlertIcon size={24} />
-              <p>{renderError}</p>
+              <p>{t('preview.renderError')}</p>
             </div>
           )}
         </div>
@@ -287,12 +290,12 @@ export function PreviewModal({ bytes, fileName, onClose }: PreviewModalProps) {
             disabled={!canGoPrevious}
           >
             <ArrowLeftIcon size={16} />
-            Anterior
+            {t('preview.previous')}
           </button>
 
           <span className="modal-page" aria-live="polite">
-            Página <strong>{pageNumber}</strong>
-            {pdf ? ` de ${pdf.numPages}` : ''}
+            {t('preview.page')} <strong>{pageNumber}</strong>
+            {pdf ? ` ${t('preview.ofTotal', { total: pdf.numPages })}` : ''}
           </span>
 
           <button
@@ -305,7 +308,7 @@ export function PreviewModal({ bytes, fileName, onClose }: PreviewModalProps) {
             }
             disabled={!canGoNext}
           >
-            Siguiente
+            {t('preview.next')}
             <ArrowRightIcon size={16} />
           </button>
         </footer>
